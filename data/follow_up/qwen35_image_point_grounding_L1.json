@@ -1,0 +1,872 @@
+[
+  {
+    "experiment": "point_grounding",
+    "level": 1,
+    "level_name": "easy",
+    "seed": 0,
+    "description": "the green S cell",
+    "labels": false,
+    "model": "Qwen/Qwen3.5-4B",
+    "seconds": 5.2,
+    "reply": "```json\n[\n\t{\"point_2d\": [124, 124], \"label\": \"the green S cell\"}]\n```",
+    "target_cell": [
+      1,
+      1
+    ],
+    "expected_point": [
+      115.38,
+      115.38
+    ],
+    "predicted_point": [
+      124.0,
+      124.0
+    ],
+    "predicted_cell": [
+      1,
+      1
+    ],
+    "correct": true,
+    "error_cells": 0.158
+  },
+  {
+    "experiment": "point_grounding",
+    "level": 1,
+    "level_name": "easy",
+    "seed": 0,
+    "description": "the red E cell",
+    "labels": false,
+    "model": "Qwen/Qwen3.5-4B",
+    "seconds": 5.3,
+    "reply": "```json\n[\n\t{\"point_2d\": [582, 450], \"label\": \"the red E cell\"}\n]\n```",
+    "target_cell": [
+      5,
+      7
+    ],
+    "expected_point": [
+      576.92,
+      423.08
+    ],
+    "predicted_point": [
+      582.0,
+      450.0
+    ],
+    "predicted_cell": [
+      5,
+      7
+    ],
+    "correct": true,
+    "error_cells": 0.356
+  },
+  {
+    "experiment": "point_grounding",
+    "level": 1,
+    "level_name": "easy",
+    "seed": 0,
+    "description": "cell (3,9)",
+    "labels": false,
+    "model": "Qwen/Qwen3.5-4B",
+    "seconds": 5.2,
+    "reply": "```json\n[\n\t{\"point_2d\": [622, 208], \"label\": \"cell (3,9)\"}]\n```",
+    "target_cell": [
+      3,
+      9
+    ],
+    "expected_point": [
+      730.77,
+      269.23
+    ],
+    "predicted_point": [
+      622.0,
+      208.0
+    ],
+    "predicted_cell": [
+      2,
+      8
+    ],
+    "correct": false,
+    "error_cells": 1.623
+  },
+  {
+    "experiment": "point_grounding",
+    "level": 1,
+    "level_name": "easy",
+    "seed": 0,
+    "description": "cell (5,3)",
+    "labels": false,
+    "model": "Qwen/Qwen3.5-4B",
+    "seconds": 2.0,
+    "reply": "```json\n[\n\t{\"point_2d\": [100, 250], \"label\": \"cell (5,3)\"}]\n```",
+    "target_cell": [
+      5,
+      3
+    ],
+    "expected_point": [
+      269.23,
+      423.08
+    ],
+    "predicted_point": [
+      100.0,
+      250.0
+    ],
+    "predicted_cell": [
+      3,
+      1
+    ],
+    "correct": false,
+    "error_cells": 3.147
+  },
+  {
+    "experiment": "point_grounding",
+    "level": 1,
+    "level_name": "easy",
+    "seed": 0,
+    "description": "cell (1,2)",
+    "labels": false,
+    "model": "Qwen/Qwen3.5-4B",
+    "seconds": 5.4,
+    "reply": "```json\n[\n\t{\"point_2d\": [166, 166], \"label\": \"cell (1,2)\"}\n]\n```",
+    "target_cell": [
+      1,
+      2
+    ],
+    "expected_point": [
+      192.31,
+      115.38
+    ],
+    "predicted_point": [
+      166.0,
+      166.0
+    ],
+    "predicted_cell": [
+      2,
+      2
+    ],
+    "correct": false,
+    "error_cells": 0.742
+  },
+  {
+    "experiment": "point_grounding",
+    "level": 1,
+    "level_name": "easy",
+    "seed": 0,
+    "description": "cell (9,2)",
+    "labels": false,
+    "model": "Qwen/Qwen3.5-4B",
+    "seconds": 5.2,
+    "reply": "```json\n[\n\t{\"point_2d\": [166, 250], \"label\": \"cell (9,2)\"}]\n```",
+    "target_cell": [
+      9,
+      2
+    ],
+    "expected_point": [
+      192.31,
+      730.77
+    ],
+    "predicted_point": [
+      166.0,
+      250.0
+    ],
+    "predicted_cell": [
+      3,
+      2
+    ],
+    "correct": false,
+    "error_cells": 6.259
+  },
+  {
+    "experiment": "point_grounding",
+    "level": 1,
+    "level_name": "easy",
+    "seed": 0,
+    "description": "cell (3,9)",
+    "labels": true,
+    "model": "Qwen/Qwen3.5-4B",
+    "seconds": 5.4,
+    "reply": "```json\n[\n\t{\"point_2d\": [875, 375], \"label\": \"cell (3,9)\"}\n]\n```",
+    "target_cell": [
+      3,
+      9
+    ],
+    "expected_point": [
+      746.38,
+      311.59
+    ],
+    "predicted_point": [
+      875.0,
+      375.0
+    ],
+    "predicted_cell": [
+      4,
+      11
+    ],
+    "correct": false,
+    "error_cells": 1.979
+  },
+  {
+    "experiment": "point_grounding",
+    "level": 1,
+    "level_name": "easy",
+    "seed": 0,
+    "description": "cell (5,3)",
+    "labels": true,
+    "model": "Qwen/Qwen3.5-4B",
+    "seconds": 2.0,
+    "reply": "```json\n[\n\t{\"point_2d\": [375, 583], \"label\": \"cell (5,3)\"}\n]\n```",
+    "target_cell": [
+      5,
+      3
+    ],
+    "expected_point": [
+      311.59,
+      456.52
+    ],
+    "predicted_point": [
+      375.0,
+      583.0
+    ],
+    "predicted_cell": [
+      7,
+      4
+    ],
+    "correct": false,
+    "error_cells": 1.952
+  },
+  {
+    "experiment": "point_grounding",
+    "level": 1,
+    "level_name": "easy",
+    "seed": 0,
+    "description": "cell (1,2)",
+    "labels": true,
+    "model": "Qwen/Qwen3.5-4B",
+    "seconds": 2.0,
+    "reply": "```json\n[\n\t{\"point_2d\": [250, 166], \"label\": \"cell (1,2)\"}\n]\n```",
+    "target_cell": [
+      1,
+      2
+    ],
+    "expected_point": [
+      239.13,
+      166.67
+    ],
+    "predicted_point": [
+      250.0,
+      166.0
+    ],
+    "predicted_cell": [
+      1,
+      2
+    ],
+    "correct": true,
+    "error_cells": 0.15
+  },
+  {
+    "experiment": "point_grounding",
+    "level": 1,
+    "level_name": "easy",
+    "seed": 0,
+    "description": "cell (9,2)",
+    "labels": true,
+    "model": "Qwen/Qwen3.5-4B",
+    "seconds": 2.1,
+    "reply": "```json\n[\n\t{\"point_2d\": [875, 250], \"label\": \"cell (9,2)\"}\n]\n```",
+    "target_cell": [
+      9,
+      2
+    ],
+    "expected_point": [
+      239.13,
+      746.38
+    ],
+    "predicted_point": [
+      875.0,
+      250.0
+    ],
+    "predicted_cell": [
+      2,
+      11
+    ],
+    "correct": false,
+    "error_cells": 11.132
+  },
+  {
+    "experiment": "point_grounding",
+    "level": 1,
+    "level_name": "easy",
+    "seed": 1,
+    "description": "the green S cell",
+    "labels": false,
+    "model": "Qwen/Qwen3.5-4B",
+    "seconds": 1.9,
+    "reply": "```json\n[\n\t{\"point_2d\": [124, 124], \"label\": \"the green S cell\"}]\n```",
+    "target_cell": [
+      1,
+      1
+    ],
+    "expected_point": [
+      115.38,
+      115.38
+    ],
+    "predicted_point": [
+      124.0,
+      124.0
+    ],
+    "predicted_cell": [
+      1,
+      1
+    ],
+    "correct": true,
+    "error_cells": 0.158
+  },
+  {
+    "experiment": "point_grounding",
+    "level": 1,
+    "level_name": "easy",
+    "seed": 1,
+    "description": "the red E cell",
+    "labels": false,
+    "model": "Qwen/Qwen3.5-4B",
+    "seconds": 1.9,
+    "reply": "```json\n[\n\t{\"point_2d\": [708, 618], \"label\": \"the red E cell\"}\n]\n```",
+    "target_cell": [
+      7,
+      9
+    ],
+    "expected_point": [
+      730.77,
+      576.92
+    ],
+    "predicted_point": [
+      708.0,
+      618.0
+    ],
+    "predicted_cell": [
+      8,
+      9
+    ],
+    "correct": false,
+    "error_cells": 0.611
+  },
+  {
+    "experiment": "point_grounding",
+    "level": 1,
+    "level_name": "easy",
+    "seed": 1,
+    "description": "cell (9,9)",
+    "labels": false,
+    "model": "Qwen/Qwen3.5-4B",
+    "seconds": 2.0,
+    "reply": "```json\n[\n\t{\"point_2d\": [714, 622], \"label\": \"cell (9,9)\"}]\n```",
+    "target_cell": [
+      9,
+      9
+    ],
+    "expected_point": [
+      730.77,
+      730.77
+    ],
+    "predicted_point": [
+      714.0,
+      622.0
+    ],
+    "predicted_cell": [
+      8,
+      9
+    ],
+    "correct": false,
+    "error_cells": 1.431
+  },
+  {
+    "experiment": "point_grounding",
+    "level": 1,
+    "level_name": "easy",
+    "seed": 1,
+    "description": "cell (10,8)",
+    "labels": false,
+    "model": "Qwen/Qwen3.5-4B",
+    "seconds": 2.1,
+    "reply": "```json\n[\n\t{\"point_2d\": [714, 624], \"label\": \"cell (10,8)\"}\n]\n```",
+    "target_cell": [
+      10,
+      8
+    ],
+    "expected_point": [
+      653.85,
+      807.69
+    ],
+    "predicted_point": [
+      714.0,
+      624.0
+    ],
+    "predicted_cell": [
+      8,
+      9
+    ],
+    "correct": false,
+    "error_cells": 2.513
+  },
+  {
+    "experiment": "point_grounding",
+    "level": 1,
+    "level_name": "easy",
+    "seed": 1,
+    "description": "cell (7,8)",
+    "labels": false,
+    "model": "Qwen/Qwen3.5-4B",
+    "seconds": 1.9,
+    "reply": "```json\n[\n\t{\"point_2d\": [700, 370], \"label\": \"cell (7,8)\"}\n]\n```",
+    "target_cell": [
+      7,
+      8
+    ],
+    "expected_point": [
+      653.85,
+      576.92
+    ],
+    "predicted_point": [
+      700.0,
+      370.0
+    ],
+    "predicted_cell": [
+      4,
+      9
+    ],
+    "correct": false,
+    "error_cells": 2.756
+  },
+  {
+    "experiment": "point_grounding",
+    "level": 1,
+    "level_name": "easy",
+    "seed": 1,
+    "description": "cell (5,9)",
+    "labels": false,
+    "model": "Qwen/Qwen3.5-4B",
+    "seconds": 1.9,
+    "reply": "```json\n[\n\t{\"point_2d\": [781, 400], \"label\": \"cell (5,9)\"}\n]\n```",
+    "target_cell": [
+      5,
+      9
+    ],
+    "expected_point": [
+      730.77,
+      423.08
+    ],
+    "predicted_point": [
+      781.0,
+      400.0
+    ],
+    "predicted_cell": [
+      5,
+      10
+    ],
+    "correct": false,
+    "error_cells": 0.719
+  },
+  {
+    "experiment": "point_grounding",
+    "level": 1,
+    "level_name": "easy",
+    "seed": 1,
+    "description": "cell (9,9)",
+    "labels": true,
+    "model": "Qwen/Qwen3.5-4B",
+    "seconds": 1.9,
+    "reply": "```json\n[\n\t{\"point_2d\": [875, 912], \"label\": \"cell (9,9)\"}\n]\n```",
+    "target_cell": [
+      9,
+      9
+    ],
+    "expected_point": [
+      746.38,
+      746.38
+    ],
+    "predicted_point": [
+      875.0,
+      912.0
+    ],
+    "predicted_cell": [
+      11,
+      11
+    ],
+    "correct": false,
+    "error_cells": 2.894
+  },
+  {
+    "experiment": "point_grounding",
+    "level": 1,
+    "level_name": "easy",
+    "seed": 1,
+    "description": "cell (10,8)",
+    "labels": true,
+    "model": "Qwen/Qwen3.5-4B",
+    "seconds": 2.0,
+    "reply": "```json\n[\n\t{\"point_2d\": [875, 917], \"label\": \"cell (10,8)\"}\n]\n```",
+    "target_cell": [
+      10,
+      8
+    ],
+    "expected_point": [
+      673.91,
+      818.84
+    ],
+    "predicted_point": [
+      875.0,
+      917.0
+    ],
+    "predicted_cell": [
+      11,
+      11
+    ],
+    "correct": false,
+    "error_cells": 3.088
+  },
+  {
+    "experiment": "point_grounding",
+    "level": 1,
+    "level_name": "easy",
+    "seed": 1,
+    "description": "cell (7,8)",
+    "labels": true,
+    "model": "Qwen/Qwen3.5-4B",
+    "seconds": 2.0,
+    "reply": "```json\n[\n\t{\"point_2d\": [833, 710], \"label\": \"cell (7,8)\"}\n]\n```",
+    "target_cell": [
+      7,
+      8
+    ],
+    "expected_point": [
+      673.91,
+      601.45
+    ],
+    "predicted_point": [
+      833.0,
+      710.0
+    ],
+    "predicted_cell": [
+      8,
+      10
+    ],
+    "correct": false,
+    "error_cells": 2.658
+  },
+  {
+    "experiment": "point_grounding",
+    "level": 1,
+    "level_name": "easy",
+    "seed": 1,
+    "description": "cell (5,9)",
+    "labels": true,
+    "model": "Qwen/Qwen3.5-4B",
+    "seconds": 2.0,
+    "reply": "```json\n[\n\t{\"point_2d\": [875, 562], \"label\": \"cell (5,9)\"}\n]\n```",
+    "target_cell": [
+      5,
+      9
+    ],
+    "expected_point": [
+      746.38,
+      456.52
+    ],
+    "predicted_point": [
+      875.0,
+      562.0
+    ],
+    "predicted_cell": [
+      6,
+      11
+    ],
+    "correct": false,
+    "error_cells": 2.296
+  },
+  {
+    "experiment": "point_grounding",
+    "level": 1,
+    "level_name": "easy",
+    "seed": 2,
+    "description": "the green S cell",
+    "labels": false,
+    "model": "Qwen/Qwen3.5-4B",
+    "seconds": 1.8,
+    "reply": "```json\n[\n\t{\"point_2d\": [124, 124], \"label\": \"the green S cell\"}\n]\n```",
+    "target_cell": [
+      1,
+      1
+    ],
+    "expected_point": [
+      115.38,
+      115.38
+    ],
+    "predicted_point": [
+      124.0,
+      124.0
+    ],
+    "predicted_cell": [
+      1,
+      1
+    ],
+    "correct": true,
+    "error_cells": 0.158
+  },
+  {
+    "experiment": "point_grounding",
+    "level": 1,
+    "level_name": "easy",
+    "seed": 2,
+    "description": "the red E cell",
+    "labels": false,
+    "model": "Qwen/Qwen3.5-4B",
+    "seconds": 1.8,
+    "reply": "```json\n[\n\t{\"point_2d\": [650, 750], \"label\": \"the red E cell\"}]\n```",
+    "target_cell": [
+      9,
+      7
+    ],
+    "expected_point": [
+      576.92,
+      730.77
+    ],
+    "predicted_point": [
+      650.0,
+      750.0
+    ],
+    "predicted_cell": [
+      9,
+      8
+    ],
+    "correct": false,
+    "error_cells": 0.982
+  },
+  {
+    "experiment": "point_grounding",
+    "level": 1,
+    "level_name": "easy",
+    "seed": 2,
+    "description": "cell (10,5)",
+    "labels": false,
+    "model": "Qwen/Qwen3.5-4B",
+    "seconds": 1.9,
+    "reply": "```json\n[\n\t{\"point_2d\": [417, 624], \"label\": \"cell (10,5)\"}\n]\n```",
+    "target_cell": [
+      10,
+      5
+    ],
+    "expected_point": [
+      423.08,
+      807.69
+    ],
+    "predicted_point": [
+      417.0,
+      624.0
+    ],
+    "predicted_cell": [
+      8,
+      5
+    ],
+    "correct": false,
+    "error_cells": 2.389
+  },
+  {
+    "experiment": "point_grounding",
+    "level": 1,
+    "level_name": "easy",
+    "seed": 2,
+    "description": "cell (10,6)",
+    "labels": false,
+    "model": "Qwen/Qwen3.5-4B",
+    "seconds": 2.0,
+    "reply": "```json\n[\n\t{\"point_2d\": [417, 624], \"label\": \"cell (10,6)\"}\n]\n```",
+    "target_cell": [
+      10,
+      6
+    ],
+    "expected_point": [
+      500.0,
+      807.69
+    ],
+    "predicted_point": [
+      417.0,
+      624.0
+    ],
+    "predicted_cell": [
+      8,
+      5
+    ],
+    "correct": false,
+    "error_cells": 2.62
+  },
+  {
+    "experiment": "point_grounding",
+    "level": 1,
+    "level_name": "easy",
+    "seed": 2,
+    "description": "cell (7,5)",
+    "labels": false,
+    "model": "Qwen/Qwen3.5-4B",
+    "seconds": 2.0,
+    "reply": "```json\n[\n\t{\"point_2d\": [212, 417], \"label\": \"cell (7,5)\"}\n]\n```",
+    "target_cell": [
+      7,
+      5
+    ],
+    "expected_point": [
+      423.08,
+      576.92
+    ],
+    "predicted_point": [
+      212.0,
+      417.0
+    ],
+    "predicted_cell": [
+      5,
+      2
+    ],
+    "correct": false,
+    "error_cells": 3.443
+  },
+  {
+    "experiment": "point_grounding",
+    "level": 1,
+    "level_name": "easy",
+    "seed": 2,
+    "description": "cell (4,1)",
+    "labels": false,
+    "model": "Qwen/Qwen3.5-4B",
+    "seconds": 1.9,
+    "reply": "```json\n[\n\t{\"point_2d\": [124, 280], \"label\": \"cell (4,1)\"}\n]\n```",
+    "target_cell": [
+      4,
+      1
+    ],
+    "expected_point": [
+      115.38,
+      346.15
+    ],
+    "predicted_point": [
+      124.0,
+      280.0
+    ],
+    "predicted_cell": [
+      3,
+      1
+    ],
+    "correct": false,
+    "error_cells": 0.867
+  },
+  {
+    "experiment": "point_grounding",
+    "level": 1,
+    "level_name": "easy",
+    "seed": 2,
+    "description": "cell (10,5)",
+    "labels": true,
+    "model": "Qwen/Qwen3.5-4B",
+    "seconds": 1.9,
+    "reply": "```json\n[\n\t{\"point_2d\": [500, 917], \"label\": \"cell (10,5)\"}\n]\n```",
+    "target_cell": [
+      10,
+      5
+    ],
+    "expected_point": [
+      456.52,
+      818.84
+    ],
+    "predicted_point": [
+      500.0,
+      917.0
+    ],
+    "predicted_cell": [
+      11,
+      6
+    ],
+    "correct": false,
+    "error_cells": 1.482
+  },
+  {
+    "experiment": "point_grounding",
+    "level": 1,
+    "level_name": "easy",
+    "seed": 2,
+    "description": "cell (10,6)",
+    "labels": true,
+    "model": "Qwen/Qwen3.5-4B",
+    "seconds": 2.1,
+    "reply": "```json\n[\n\t{\"point_2d\": [583, 914], \"label\": \"cell (10,6)\"}\n]\n```",
+    "target_cell": [
+      10,
+      6
+    ],
+    "expected_point": [
+      528.99,
+      818.84
+    ],
+    "predicted_point": [
+      583.0,
+      914.0
+    ],
+    "predicted_cell": [
+      11,
+      7
+    ],
+    "correct": false,
+    "error_cells": 1.51
+  },
+  {
+    "experiment": "point_grounding",
+    "level": 1,
+    "level_name": "easy",
+    "seed": 2,
+    "description": "cell (7,5)",
+    "labels": true,
+    "model": "Qwen/Qwen3.5-4B",
+    "seconds": 1.9,
+    "reply": "```json\n[\n\t{\"point_2d\": [500, 713], \"label\": \"cell (7,5)\"}\n]\n```",
+    "target_cell": [
+      7,
+      5
+    ],
+    "expected_point": [
+      456.52,
+      601.45
+    ],
+    "predicted_point": [
+      500.0,
+      713.0
+    ],
+    "predicted_cell": [
+      9,
+      6
+    ],
+    "correct": false,
+    "error_cells": 1.652
+  },
+  {
+    "experiment": "point_grounding",
+    "level": 1,
+    "level_name": "easy",
+    "seed": 2,
+    "description": "cell (4,1)",
+    "labels": true,
+    "model": "Qwen/Qwen3.5-4B",
+    "seconds": 2.0,
+    "reply": "```json\n[\n\t{\"point_2d\": [166, 333], \"label\": \"cell (4,1)\"}\n]\n```",
+    "target_cell": [
+      4,
+      1
+    ],
+    "expected_point": [
+      166.67,
+      384.06
+    ],
+    "predicted_point": [
+      166.0,
+      333.0
+    ],
+    "predicted_cell": [
+      3,
+      1
+    ],
+    "correct": false,
+    "error_cells": 0.705
+  }
+]

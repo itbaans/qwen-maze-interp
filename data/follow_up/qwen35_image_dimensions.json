@@ -1,0 +1,172 @@
+[
+  {
+    "experiment": "grid_dimensions",
+    "size": 7,
+    "expected": [
+      7,
+      7
+    ],
+    "predicted": [
+      7,
+      7
+    ],
+    "correct": true,
+    "labels": false,
+    "model": "Qwen/Qwen3.5-4B",
+    "seconds": 0.5,
+    "reply": "7 rows and 7 columns."
+  },
+  {
+    "experiment": "grid_dimensions",
+    "size": 7,
+    "expected": [
+      7,
+      7
+    ],
+    "predicted": [
+      7,
+      7
+    ],
+    "correct": true,
+    "labels": true,
+    "model": "Qwen/Qwen3.5-4B",
+    "seconds": 0.5,
+    "reply": "7 rows and 7 columns"
+  },
+  {
+    "experiment": "grid_dimensions",
+    "size": 9,
+    "expected": [
+      9,
+      9
+    ],
+    "predicted": [
+      9,
+      9
+    ],
+    "correct": true,
+    "labels": false,
+    "model": "Qwen/Qwen3.5-4B",
+    "seconds": 0.3,
+    "reply": "9x9"
+  },
+  {
+    "experiment": "grid_dimensions",
+    "size": 9,
+    "expected": [
+      9,
+      9
+    ],
+    "predicted": [
+      9,
+      9
+    ],
+    "correct": true,
+    "labels": true,
+    "model": "Qwen/Qwen3.5-4B",
+    "seconds": 0.5,
+    "reply": "9 rows and 9 columns"
+  },
+  {
+    "experiment": "grid_dimensions",
+    "size": 11,
+    "expected": [
+      11,
+      11
+    ],
+    "predicted": [
+      11,
+      11
+    ],
+    "correct": true,
+    "labels": false,
+    "model": "Qwen/Qwen3.5-4B",
+    "seconds": 0.4,
+    "reply": "11x11"
+  },
+  {
+    "experiment": "grid_dimensions",
+    "size": 11,
+    "expected": [
+      11,
+      11
+    ],
+    "predicted": [
+      11,
+      11
+    ],
+    "correct": true,
+    "labels": true,
+    "model": "Qwen/Qwen3.5-4B",
+    "seconds": 0.6,
+    "reply": "11 rows and 11 columns"
+  },
+  {
+    "experiment": "grid_dimensions",
+    "size": 13,
+    "expected": [
+      13,
+      13
+    ],
+    "predicted": [
+      13,
+      13
+    ],
+    "correct": true,
+    "labels": false,
+    "model": "Qwen/Qwen3.5-4B",
+    "seconds": 0.5,
+    "reply": "13x13"
+  },
+  {
+    "experiment": "grid_dimensions",
+    "size": 13,
+    "expected": [
+      13,
+      13
+    ],
+    "predicted": [
+      13,
+      13
+    ],
+    "correct": true,
+    "labels": true,
+    "model": "Qwen/Qwen3.5-4B",
+    "seconds": 0.6,
+    "reply": "13 rows and 13 columns"
+  },
+  {
+    "experiment": "grid_dimensions",
+    "size": 15,
+    "expected": [
+      15,
+      15
+    ],
+    "predicted": [
+      15,
+      15
+    ],
+    "correct": true,
+    "labels": false,
+    "model": "Qwen/Qwen3.5-4B",
+    "seconds": 0.5,
+    "reply": "15x15"
+  },
+  {
+    "experiment": "grid_dimensions",
+    "size": 15,
+    "expected": [
+      15,
+      15
+    ],
+    "predicted": [
+      15,
+      15
+    ],
+    "correct": true,
+    "labels": true,
+    "model": "Qwen/Qwen3.5-4B",
+    "seconds": 0.6,
+    "reply": "15 rows and 15 columns"
+  }
+]

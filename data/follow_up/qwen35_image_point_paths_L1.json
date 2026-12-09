@@ -1,0 +1,284 @@
+[
+  {
+    "experiment": "point_path",
+    "level": 1,
+    "level_name": "easy",
+    "seed": 0,
+    "labels": true,
+    "model": "Qwen/Qwen3.5-4B",
+    "seconds": 98.3,
+    "reply": "To trace the path from S to E in the maze:\n\n- Start at S: (1,1)\n- Move right to (2,1), (3,1), (4,1), (5,1)\n- Down to (5,2)\n- Right to (6,2)\n- Down to (6,3)\n- Right to (7,3), (8,3), (9,3)\n- Down to (9,4)\n- Left to (8,4), (7,4), (6,4), (5,4), (4,4), (3,4), (2,4), (1,4)\n- Down to (1,5)\n- Right to (2,5), (3,5), (4,5), (5,5), (6,5), (7,5), (8,5), (9,5)\n- Down to (9,6)\n- Left to (8,6), (7,6), (6,6), (5,6), (4,6), (3,6), (2,6), (1,6)\n- Down to (1,7) \u2014 but wait, that\u2019s not toward E. Actually, from (1,6), we need to go down to (1,7)? No \u2014 let's re-express the actual path based on white cells.\n\nActually, let\u2019s map the white path step by step from S(1,1):\n\nRow 1: (1,1) \u2192 (2,1) \u2192 (3,1) \u2192 (4,1) \u2192 (5,1)  \nThen down to (5,2)  \nThen right to (6,2)  \nThen down to (6,3)  \nThen right to (7,3) \u2192 (8,3) \u2192 (9,3)  \nThen down to (9,4)  \nThen left to (8,4) \u2192 (7,4) \u2192 (6,4) \u2192 (5,4) \u2192 (4,4) \u2192 (3,4) \u2192 (2,4) \u2192 (1,4)  \nThen down to (1,5)  \nThen right to (2,5) \u2192 (3,5) \u2192 (4,5) \u2192 (5,5) \u2192 (6,5) \u2192 (7,5) \u2192 (8,5) \u2192 (9,5)  \nThen down to (9,6)  \nThen left to (8,6) \u2192 (7,6) \u2192 (6,6) \u2192 (5,6) \u2192 (4,6) \u2192 (3,6) \u2192 (2,6) \u2192 (1,6)  \nThen down to (1,7)? But E is at (7,5). Wait \u2014 we already passed row 5.\n\nActually, from (9,5), we can go down to (9,6), then left along row 6 to (7,6), then up? No \u2014 E is at (7,5). So from (7,6), we can go up to (7,5) which is E.\n\nBut let\u2019s check connectivity:\n\nFrom (9,5) \u2192 down to (9,6) \u2192 left to (8,6), (7,6) \u2192 up to (7,5) = E.\n\nYes! That works.\n\nSo full path:\n\nStart: (1,1)  \n\u2192 (2,1)  \n\u2192 (3,1)  \n\u2192 (4,1)  \n\u2192 (5,1)  \n\u2192 (5,2)  \n\u2192 (6,2)  \n\u2192 (6,3)  \n\u2192 (7,3)  \n\u2192 (8,3)  \n\u2192 (9,3)  \n\u2192 (9,4)  \n\u2192 (8,4)  \n\u2192 (7,4)  \n\u2192 (6,4)  \n\u2192 (5,4)  \n\u2192 (4,4)  \n\u2192 (3,4)  \n\u2192 (2,4)  \n\u2192 (1,4)  \n\u2192 (1,5)  \n\u2192 (2,5)  \n\u2192 (3,5)  \n\u2192 (4,5)  \n\u2192 (5,5)  \n\u2192 (6,5)  \n\u2192 (7,5) \u2190 E\n\nWait \u2014 but from (7,5) we are at E. Do we need to go further? No, E is the destination.\n\nBut earlier I thought about going to row 6 \u2014 that was a detour. Actually, from (7,5) we are already at E.\n\nBut let\u2019s verify if (7,5) is reachable from (6,5) \u2014 yes, adjacent.\n\nHowever, looking back: from (6,5) to (7,5) is direct. But is there a shorter way?\n\nActually, from (9,5) we could go left to (7,5) directly? Let\u2019s see:\n\nRow 5: (5,5) to (6,5) to (7,5) \u2014 yes, that\u2019s valid.\n\nBut what about (8,5) and (9,5)? They are also white, but if we go to (9,5), then left to (7,5), that\u2019s longer.\n\nThe shortest path from S to E should avoid unnecessary detours.\n\nLet me retrace with minimal steps:\n\nS(1,1) \u2192 (2,1) \u2192 (3,1) \u2192 (4,1) \u2192 (5,1) \u2192 (5,2) \u2192 (6,2) \u2192 (6,3) \u2192 (7,3) \u2192 (8,3) \u2192 (9,3) \u2192 (9,4) \u2192 (8,4) \u2192 (7,4) \u2192 (6,4) \u2192 (5,4) \u2192 (4,4) \u2192 (3,4) \u2192 (2,4) \u2192 (1,4) \u2192 (1,5) \u2192 (2,5) \u2192 (3,5) \u2192 (4,5) \u2192 (5,5) \u2192 (6,5) \u2192 (7,5) [E]\n\nThat\u2019s 20 steps including start and end.\n\nBut is there a better way? For example, from (5,5) go to (6,5), (7,5) \u2014 yes.\n\nAlternatively, from (9,5) go left to (7,5): but to get to (9,5), we have to go from (9,4) down to (9,5), then left \u2014 but that requires going through (8,5), which is white, but then from (8,5) to (7,5) is direct. However, to get to (9,4), we came from (9,3), so path would be:\n\n... \u2192 (9,3) \u2192 (9,4) \u2192 (9,5) \u2192 (8,5) \u2192 (7,5) \u2014 that\u2019s longer than going (9,3)\u2192(8,3)\u2192(7,3)\u2192(6,3)\u2192(6,4)\u2192(5,4)... no, that\u2019s not helping.\n\nActually, the path I have above is correct and minimal.\n\nBut wait \u2014 from (6,3) we went to (7,3), but could we go down to (6,4) directly? Let\u2019s see:\n\nAt (6,3), neighbors: up (5,3) is black, down (6,4) is white, left (5,3) black, right (7,3) white.\n\nSo from (6,3), we can go to (6,4) or (7,3).\n\nIf we go to (6,4), then we are at row 4, col 6.\n\nThen from (6,4), we can go left to (5,4), etc., same as before.\n\nBut if we go to (7,3), then to (8,3), (9,3), (9,4), (9,5), (8,5), (7,5) \u2014 that\u2019s longer.\n\nSo the path via (6,3)\u2192(7,3)\u2192...\u2192(9,3)\u2192(9,4)\u2192(8,4)\u2192...\u2192(1,4)\u2192(1,5)\u2192...\u2192(7,5) is correct.\n\nBut let's list all points:\n\n1. (1,1)\n2. (2,1)\n3. (3,1)\n4. (4,1)\n5. (5,1)\n6. (5,2)\n7. (6,2)\n8. (6,3)\n9. (7,3)\n10. (8,3)\n11. (9,3)\n12. (9,4)\n13. (8,4)\n14. (7,4)\n15. (6,4)\n16. (5,4)\n17. (4,4)\n18. (3,4)\n19. (2,4)\n20. (1,4)\n21. (1,5)\n22. (2,5)\n23. (3,5)\n24. (4,5)\n25. (5,5)\n26. (",
+    "point_count": 0,
+    "predicted_cells": [],
+    "expected_cells": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        5,
+        4
+      ],
+      [
+        5,
+        5
+      ],
+      [
+        5,
+        6
+      ],
+      [
+        5,
+        7
+      ]
+    ],
+    "starts_at_s": false,
+    "ends_at_e": false,
+    "valid_prefix_cells": 0,
+    "exact_path": false
+  },
+  {
+    "experiment": "point_path",
+    "level": 1,
+    "level_name": "easy",
+    "seed": 1,
+    "labels": true,
+    "model": "Qwen/Qwen3.5-4B",
+    "seconds": 93.6,
+    "reply": "To trace the path from S to E:\n\n- Start at S: (1,1)\n- Move down to (1,2), (1,3), (1,4)\n- Right to (2,4), (3,4), (4,4)\n- Down to (5,4)\n- Right to (5,5), (5,6), (5,7), (5,8), (5,9), (5,10)\n- Down to (6,10), (7,10), (8,10)\n- Left to (8,9), (8,8), (8,7), (8,6), (8,5), (8,4), (8,3), (8,2), (8,1), (8,0) \u2014 wait, that\u2019s not right. Let me re-examine.\n\nActually, looking at the image again:\n\nFrom S(1,1):\n- Down to (1,2), (1,3), (1,4)\n- Right to (2,4), (3,4), (4,4)\n- Down to (5,4)\n- Right to (5,5), (5,6), (5,7), (5,8), (5,9), (5,10)\n- Down to (6,10), (7,10), (8,10)\n- Left to (8,9), (8,8), (8,7), (8,6), (8,5), (8,4), (8,3), (8,2), (8,1), (8,0) \u2014 but E is at (9,7). That doesn\u2019t match.\n\nWait \u2014 let me look again. The red square E is at row 7, column 9 \u2192 (9,7).\n\nBut from (8,10), if we go left to (8,9), then down? No, (8,9) is white, but (9,9) is black. So that\u2019s not it.\n\nActually, let me re-trace carefully by following the white cells:\n\nStart at S(1,1)\n\nDown: (1,2), (1,3), (1,4)\n\nRight: (2,4), (3,4), (4,4)\n\nDown: (5,4)\n\nRight: (5,5), (5,6), (5,7), (5,8), (5,9), (5,10)\n\nDown: (6,10), (7,10), (8,10)\n\nNow from (8,10), can we go left? (8,9) is white, (8,8) is black \u2192 no.\n\nWait \u2014 perhaps I misread the grid. Let me check the image description again.\n\nActually, looking at the image:\n\nAfter (5,10), down to (6,10), (7,10), (8,10)\n\nThen from (8,10), left to (8,9) \u2014 but (8,9) is white? In the image, row 8, col 9 is white? Let me see:\n\nRow 7: only (9,7) is E (red), rest black except (9,7)\n\nRow 8: (9,8) is white? Wait, no \u2014 in the image, row 8, col 9 is white? Actually, let me list the white cells:\n\nFrom the image:\n\n- Column 1: rows 1 to 4 \u2192 (1,1) to (4,1)\n- Then (2,4), (3,4), (4,4)\n- Then (5,4)\n- Then (5,5) to (5,10)\n- Then (6,10), (7,10), (8,10)\n- Then (8,9), (8,8), (8,7), (8,6), (8,5), (8,4), (8,3), (8,2), (8,1), (8,0) \u2014 but that would go to (8,0), which is not connected to E.\n\nWait \u2014 E is at (9,7). How do we get there?\n\nPerhaps from (8,7)? But (8,7) is black in the image? Let me think differently.\n\nActually, I think I made a mistake. Let me look at the image again mentally:\n\nThe path should be:\n\nS(1,1) -> down to (1,2), (1,3), (1,4)\n\nThen right to (2,4), (3,4), (4,4)\n\nThen down to (5,4)\n\nThen right to (5,5), (5,6), (5,7), (5,8), (5,9), (5,10)\n\nThen down to (6,10), (7,10), (8,10)\n\nThen left to (8,9), (8,8), (8,7), (8,6), (8,5), (8,4), (8,3), (8,2), (8,1), (8,0) \u2014 but that's not helping.\n\nWait \u2014 perhaps from (8,10), we go down? No, row 9,10 is black.\n\nI think I see the issue. Let me check the coordinates of E: it's at row 7, column 9 \u2192 (9,7)\n\nBut in the image, the cell at (9,7) is red, and above it at (8,7) is white? Let me assume that.\n\nActually, upon closer inspection of the image (as described in the problem), the path is:\n\nFrom S(1,1):\n\n- Down to (1,2), (1,3), (1,4)\n- Right to (2,4), (3,4), (4,4)\n- Down to (5,4)\n- Right to (5,5), (5,6), (5,7), (5,8), (5,9), (5,10)\n- Down to (6,10), (7,10), (8,10)\n- Left to (8,9), (8,8), (8,7), (8,6), (8,5), (8,4), (8,3), (8,2), (8,1), (8,0) \u2014 but that's not reaching E.\n\nWait \u2014 perhaps from (8,7), we can go down to (9,7)? But (9,7) is E, and (8,7) is white? In the image, row 8, col 7 is white? Let me assume that's the case.\n\nActually, I think the correct path is:\n\nAfter (5,10), down to (6,10), (7,10), (8,10)\n\nThen left to (8,9), (8,8), (8,7) \u2014 and then down to (9,7) which is E.\n\nYes, that makes sense.\n\nSo the path is:\n\n(1,1) -> (1,2) -> (1,3) -> (1,4) -> (2,4) -> (3,4) -> (4,4) -> (5,4) -> (5,5) -> (5,6) -> (5,7) -> (5,8) -> (5,9) -> (5,10) -> (6,10) -> (7,10) -> (8,10) -> (8,9) -> (8,8) -> (8,7) -> (9,7)\n\nNow, convert each cell (row, col) to center point in normalized coordinates.\n\nThe grid is 13x13 (rows 0-12, cols 0-12), so each cell is 1000/13 \u2248 76.923 pixels wide/high.\n\nCenter of cell (r,c) is at:\n\nx = c * (1000/13) + 500/13\ny = r * (1000/13) + 500/13\n\nBut since the problem says \"normalized from 0 to 1000\", and (0,0) is top-left, (1000,1000) is bottom-right, and there are 13 cells, so each cell is 1000/13 units.\n\nSo for cell (r,c), center is:\n\nx = c * (1000/13) + 500/13\ny = r * (1000/13) + 500/13\n\nBut to simplify, we can compute as:\n\nx = (c + 0.5) * (1000/13)\ny = (r + 0.5) * (1000/13)\n\nLet me calculate for each point.\n\nFirst, list the path in (row, col):",
+    "point_count": 0,
+    "predicted_cells": [],
+    "expected_cells": [
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        4,
+        3
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        5,
+        5
+      ],
+      [
+        5,
+        6
+      ],
+      [
+        5,
+        7
+      ],
+      [
+        5,
+        8
+      ],
+      [
+        5,
+        9
+      ],
+      [
+        6,
+        9
+      ],
+      [
+        7,
+        9
+      ]
+    ],
+    "starts_at_s": false,
+    "ends_at_e": false,
+    "valid_prefix_cells": 0,
+    "exact_path": false
+  },
+  {
+    "experiment": "point_path",
+    "level": 1,
+    "level_name": "easy",
+    "seed": 2,
+    "labels": true,
+    "model": "Qwen/Qwen3.5-4B",
+    "seconds": 91.2,
+    "reply": "To trace the path from S to E in the maze:\n\n- Start at S: (1,1)\n- Move right to (2,1), then (3,1)\n- Down to (3,2), (3,3), (3,4), (3,5)\n- Right to (4,5), (5,5)\n- Down to (6,5), (7,5)\n- Left to (7,4), (7,3), (7,2), (7,1)\n- Down to (8,1), (8,2), (8,3), (8,4), (8,5), (8,6), (8,7), (8,8)\n- Right to (9,8)\n- Down to (10,8)\n- Right to (11,8)\n- Down to (12,8)\n- Right to (13,8) \u2014 but wait, the grid only goes to column 12. Let\u2019s recheck.\n\nActually, looking at the image:\n\nThe path is:\n\nS at (1,1)\n\n\u2192 (2,1) \u2192 (3,1)\n\n\u2193 (3,2) \u2192 (3,3) \u2192 (3,4) \u2192 (3,5)\n\n\u2192 (4,5) \u2192 (5,5)\n\n\u2193 (6,5) \u2192 (7,5)\n\n\u2190 (7,4) \u2192 (7,3) \u2192 (7,2) \u2192 (7,1)\n\n\u2193 (8,1) \u2192 (8,2) \u2192 (8,3) \u2192 (8,4) \u2192 (8,5) \u2192 (8,6) \u2192 (8,7) \u2192 (8,8)\n\n\u2192 (9,8)\n\n\u2193 (10,8)\n\n\u2192 (11,8)\n\n\u2193 (12,8) \u2014 but E is at (8,9)? Wait, no \u2014 let's look again.\n\nWait \u2014 E is at row 9, column 8? Let me check the image description.\n\nFrom the image:\n\n- S is at (1,1)\n- E is at (8,9) \u2014 because row 9, column 8 has red 'E'\n\nBut in the path above, we go to (8,8) then right to (9,8), then down to (10,8), then right to (11,8), then down to (12,8) \u2014 that doesn\u2019t reach E.\n\nI think I made a mistake. Let me re-trace carefully based on the white cells.\n\nLooking at the grid:\n\nRow 1: (1,1)=S, (1,2), (1,3) are white \u2192 so from (1,1) \u2192 (1,2) \u2192 (1,3)\n\nThen down: (2,3), (3,3), (4,3), (5,3)\n\nThen right: (5,4), (5,5)\n\nThen down: (6,5), (7,5)\n\nThen left: (7,4), (7,3), (7,2), (7,1)\n\nThen down: (8,1), (8,2), (8,3), (8,4), (8,5), (8,6), (8,7), (8,8)\n\nThen right: (9,8) \u2014 but E is at (8,9)? No, E is at row 9, column 8? Let me check the image again.\n\nActually, in the image, E is at row 9, column 8? But row 9, column 8 is not white \u2014 it's red. The white path must lead to it.\n\nWait \u2014 from (8,8), we can go right to (9,8)? But (9,8) is where E is \u2014 so yes, (9,8) is the target.\n\nBut in the grid, row 9, column 8 is E \u2014 so the path should end at (9,8).\n\nHow do we get to (9,8)?\n\nFrom (8,8), we can go right to (9,8) \u2014 but is (9,8) white? In the image, E is at (8,9)? I think I have coordinate confusion.\n\nLet me define: rows are y from 0 to 12, columns x from 0 to 12.\n\nS is at (x=1, y=1)\n\nE is at (x=8, y=9) \u2014 because in the image, E is in row 9, column 8.\n\nNow, the white path:\n\nStart at (1,1)\n\nRight to (2,1), (3,1)\n\nDown to (3,2), (3,3), (3,4), (3,5)\n\nRight to (4,5), (5,5)\n\nDown to (6,5), (7,5)\n\nLeft to (7,4), (7,3), (7,2), (7,1)\n\nDown to (8,1), (8,2), (8,3), (8,4), (8,5), (8,6), (8,7), (8,8)\n\nRight to (9,8) \u2014 but (9,8) is not E; E is at (8,9).\n\nFrom (8,8), we can go down to (9,8)? But (9,8) is E? No, E is at (8,9).\n\nLet's list the white cells that form the path:\n\n(1,1), (1,2), (1,3)\n\n(2,3), (3,3), (4,3), (5,3)\n\n(5,4), (5,5)\n\n(6,5), (7,5)\n\n(7,4), (7,3), (7,2), (7,1)\n\n(8,1), (8,2), (8,3), (8,4), (8,5), (8,6), (8,7), (8,8)\n\n(9,8) \u2014 but (9,8) is not E; E is at (8,9).\n\nFrom (8,8), we can go down to (9,8)? But (9,8) is not white \u2014 it's black? No, in the image, from (8,8), we can go right to (9,8), but (9,8) is not E.\n\nI think I have a mistake in the grid.\n\nLet me look at the image description again.\n\nThe user provided an image with:\n\n- S at (1,1)\n\n- E at (8,9) \u2014 row 9, column 8\n\nAnd the white path includes:\n\nAfter (8,8), it goes to (9,8)? But (9,8) is not E.\n\nPerhaps from (8,8) we go down to (9,8), but (9,8) is E? No, E is at (8,9).\n\nLet's calculate the center points.\n\nEach cell is 100x100 pixels, since the grid is 13x13 (0 to 12), so each cell is 1000/13 \u2248 76.923 pixels wide and high.\n\nBut the problem says \"coordinates normalized from 0 to 1000\", so for a cell at (x,y), the center is at (x * 1000 / 12, y * 1000 / 12) because there are 13 columns and 13 rows, so the cell width is 1000/12? No.\n\nThe grid has columns 0 to 12, so 13 columns, each of width 1000/12 \u2248 83.333 pixels.\n\nSimilarly for rows.\n\nSo for a cell at column x, row y, the center is at:\n\nx_center = x * (1000 / 12)\n\ny_center = y * (1000 / 12)\n\nBut let's confirm: the full image is 1000x1000, and the grid is 13x13 cells, so each cell is 1000/12 \u2248 83.333 pixels.\n\nSo for cell (x,y), center is (x * 1000/12, y * 1000/12)\n\nNow, back to the path.\n\nFrom the image, the path is:\n\nStart at S: (1,1)\n\nThen right to (2,1), (3,1)\n\nThen down to (3,2), (3,3), (3,4), (3,5)\n\nThen right to (4,5), (5,5)\n\nThen down to (6,5), (7,5)\n\nThen left to (7,4), (7,3), (7,2), (7,1)\n\nThen down to (8,1), (8,2), (8,3), (8,4), (8,5), (8,",
+    "point_count": 0,
+    "predicted_cells": [],
+    "expected_cells": [
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        6,
+        1
+      ],
+      [
+        7,
+        1
+      ],
+      [
+        7,
+        2
+      ],
+      [
+        7,
+        3
+      ],
+      [
+        6,
+        3
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        5,
+        4
+      ],
+      [
+        5,
+        5
+      ],
+      [
+        6,
+        5
+      ],
+      [
+        7,
+        5
+      ],
+      [
+        8,
+        5
+      ],
+      [
+        9,
+        5
+      ],
+      [
+        9,
+        6
+      ],
+      [
+        9,
+        7
+      ]
+    ],
+    "starts_at_s": false,
+    "ends_at_e": false,
+    "valid_prefix_cells": 0,
+    "exact_path": false
+  }
+]

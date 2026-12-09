@@ -1,0 +1,1373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>maze_lab viewer</title>
+<style>
+  :root{
+    color-scheme: light;
+    --bg:#f6f6f4; --panel:#ffffff; --ink:#1d2127; --muted:#6b7280;
+    --line:#e2e2de; --accent:#2f6df6; --wall:#262a31; --floor:#ffffff;
+    --start:#1a9e5f; --goal:#d8443c; --path:#2f6df6;
+    --grid:rgba(128,128,132,.34); --grid-major:rgba(128,128,132,.62);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:14px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  img{max-width:100%}
+  [hidden]{display:none!important}
+  header{padding:18px 16px 10px;border-bottom:1px solid var(--line);background:var(--panel)}
+  header h1{margin:0;font-size:17px;letter-spacing:-.01em}
+  header p{margin:2px 0 0;color:var(--muted);font-size:12.5px}
+  .wrap{max-width:1180px;margin:0 auto;padding:16px;display:grid;gap:16px;
+        grid-template-columns:300px minmax(0,1fr);align-items:start}
+  @media (max-width:820px){ .wrap{grid-template-columns:minmax(0,1fr)} }
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+  fieldset{border:0;margin:0 0 14px;padding:0}
+  fieldset:last-of-type{margin-bottom:0}
+  legend{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);
+         padding:0;margin-bottom:8px;font-weight:600}
+  label.row{display:block;margin-bottom:10px}
+  label.row > span{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;margin-bottom:4px}
+  label.row > span b{font-variant-numeric:tabular-nums;font-weight:600}
+  select,input[type=number],input[type=text]{width:100%;padding:6px 8px;border:1px solid var(--line);
+    border-radius:6px;background:#fff;color:inherit;font:inherit}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  .check{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13px}
+  .check input{accent-color:var(--accent);width:15px;height:15px}
+  .btns{display:flex;flex-wrap:wrap;gap:8px}
+  button{flex:1 1 auto;padding:8px 10px;border:1px solid var(--line);border-radius:7px;
+         background:#fff;color:inherit;font:inherit;cursor:pointer}
+  button:hover{border-color:#c9c9c4;background:#fbfbfa}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  button.primary:hover{background:#2560e0}
+  .hint{font-size:11.5px;color:var(--muted);margin:6px 0 0}
+  .stage{display:grid;gap:14px}
+  canvas{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+  .stats{display:flex;flex-wrap:wrap;gap:8px}
+  .stat{flex:1 1 110px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--panel)}
+  .stat b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+  .stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  .out{margin:0;padding:12px;background:#fbfbfa;border:1px solid var(--line);border-radius:8px;
+       overflow-x:auto;font:12px/1.35 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre}
+  .tabs{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+  .tabs button{flex:0 0 auto}
+  .tabs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+  .warn{font-size:12px;color:#8a5a00;background:#fff7e6;border:1px solid #f0dfb8;
+        border-radius:7px;padding:8px 10px;margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+  <h1>maze_lab viewer</h1>
+  <p>Generates mazes in this package's <code>#</code>/<code>.</code>/<code>S</code>/<code>E</code> grid convention. Pure client-side — open the file directly, no server.</p>
+</header>
+
+<div class="wrap">
+  <form class="card" id="controls">
+    <fieldset>
+      <legend>Source</legend>
+      <label class="check"><input type="checkbox" id="suiteMode">
+        Benchmark suite (difficulty.py)</label>
+      <label class="row" id="suiteRow">
+        <span>Maze</span>
+        <select id="suitePick"></select>
+      </label>
+      <p class="hint" id="suiteNote">Exported from Python, so these are the exact
+        mazes <code>benchmark.py</code> runs — not regenerated here. Refresh them with
+        <code>python -m src.maze_lab.difficulty --export-viewer</code>.</p>
+    </fieldset>
+
+    <fieldset id="genFields">
+      <legend>Maze type</legend>
+      <label class="row">
+        <span>Algorithm</span>
+        <select id="algo">
+          <option value="backtracker">Recursive backtracker (DFS)</option>
+          <option value="prim">Randomized Prim</option>
+          <option value="kruskal">Randomized Kruskal</option>
+          <option value="wilson">Wilson (uniform spanning tree)</option>
+          <option value="huntkill">Hunt-and-kill</option>
+          <option value="binarytree">Binary tree</option>
+          <option value="sidewinder">Sidewinder</option>
+          <option value="division">Recursive division</option>
+        </select>
+      </label>
+      <p class="hint" id="algoNote"></p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Size &amp; difficulty</legend>
+      <label class="row"><span>Rooms per side <b id="roomsOut">5</b></span>
+        <input type="range" id="rooms" min="3" max="20" value="5"></label>
+      <label class="check"><input type="checkbox" id="autoCap" checked>
+        Scale route length with size</label>
+      <label class="row" id="targetRow"><span>Solution length cap <b id="targetOut">21</b></span>
+        <input type="range" id="target" min="6" max="240" step="1" value="21"></label>
+      <label class="check"><input type="checkbox" id="pad"> Pad to 12&times;12 (THE_MAZE size)</label>
+      <p class="hint">The cap is a ceiling, not a goal: E is the farthest room from S that still fits under it. In sparse mode only the route gets carved, so a cap held fixed while rooms goes up just adds dead wall — leave this scaling on unless you want a short route inside a big grid.</p>
+      <p class="hint">Grid is <code>2&times;rooms+1</code> square before padding.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Layout style</legend>
+      <label class="check"><input type="checkbox" id="sparse" checked>
+        Sparse (corridor + dead-end traps)</label>
+      <label class="row" id="trapsRow"><span>Traps <b id="trapsOut">3</b></span>
+        <input type="range" id="traps" min="0" max="40" value="3"></label>
+      <label class="row" id="depthRow"><span>Max trap depth <b id="depthOut">3</b></span>
+        <input type="range" id="depth" min="1" max="8" value="3"></label>
+      <label class="check"><input type="checkbox" id="useDensity">
+        Hit a target open-floor density</label>
+      <div class="row" id="densRow" style="display:flex;gap:8px;align-items:flex-end">
+        <label style="flex:1"><span style="font-size:12.5px">Min %</span>
+          <input type="number" id="densLo" value="19" min="1" max="99" step="0.5"></label>
+        <label style="flex:1"><span style="font-size:12.5px">Max %</span>
+          <input type="number" id="densHi" value="22" min="1" max="99" step="0.5"></label>
+      </div>
+      <label class="row" id="braidRow"><span>Braiding (loops) <b id="braidOut">0%</b></span>
+        <input type="range" id="braid" min="0" max="100" step="5" value="0"></label>
+      <p class="hint">With a density target on, the traps and depth sliders are searched for you: it tries combinations until the open-floor percentage lands in your range, then falls back to other layouts from the same seed &mdash; the same approach as <code>density_range</code> in <code>maze_generator.py</code>.</p>
+      <p class="hint">Sparse keeps only the S&rarr;E route plus a few dead ends (~20% open floor, like <code>THE_MAZE</code>). Unchecked gives a full spanning tree (~40%), where braiding can add loops.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Seed</legend>
+      <label class="row"><span>Seed</span><input type="number" id="seed" value="0" min="0" step="1"></label>
+      <div class="btns">
+        <button type="button" id="prev">&larr; Prev</button>
+        <button type="button" id="next">Next &rarr;</button>
+        <button type="button" id="rand">Random</button>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Display</legend>
+      <label class="check"><input type="checkbox" id="showPath" checked> Show solution path</label>
+      <label class="check"><input type="checkbox" id="showGrid" checked> Show grid lines</label>
+      <label class="check"><input type="checkbox" id="showCoords"> Show row/col rulers</label>
+    </fieldset>
+  </form>
+
+  <main class="stage">
+    <canvas id="cv" width="720" height="720"></canvas>
+    <div class="stats" id="stats"></div>
+    <div id="warn"></div>
+    <section class="card">
+      <div class="tabs" id="tabs">
+        <button type="button" data-tab="grid" aria-pressed="true">Grid</button>
+        <button type="button" data-tab="python" aria-pressed="false">Python</button>
+        <button type="button" data-tab="json" aria-pressed="false">JSON</button>
+        <button type="button" id="copy" style="margin-left:auto">Copy</button>
+      </div>
+      <pre class="out" id="out"></pre>
+    </section>
+  </main>
+</div>
+
+<script>
+"use strict";
+
+/* ---------- the benchmark suite, exported from difficulty.py ----------
+   Generated -- do not hand-edit. Rewritten in place by:
+     python -m src.maze_lab.difficulty --export-viewer                     */
+/* SUITE:BEGIN */
+const SUITE = [
+  {
+    "level": 1,
+    "level_name": "easy",
+    "seed": 0,
+    "grid": [
+      "#############",
+      "#S....#######",
+      "#####.#######",
+      "#.....###.###",
+      "#.#######.###",
+      "#......E..###",
+      "#############",
+      "#############",
+      "#############",
+      "#############",
+      "#############",
+      "#############",
+      "#############"
+    ],
+    "start": [
+      1,
+      1
+    ],
+    "goal": [
+      5,
+      7
+    ],
+    "moves": 18,
+    "decision_pts": 0,
+    "deepest_wrong_turn": 4,
+    "open": 0.1361,
+    "solution": "RRRRDDLLLLDDRRRRRR"
+  },
+  {
+    "level": 1,
+    "level_name": "easy",
+    "seed": 1,
+    "grid": [
+      "#############",
+      "#S###########",
+      "#.###########",
+      "#.#...#######",
+      "#.#.#.#######",
+      "#...#.....###",
+      "#########.###",
+      "#########E###",
+      "#########.###",
+      "#########.###",
+      "#############",
+      "#############",
+      "#############"
+    ],
+    "start": [
+      1,
+      1
+    ],
+    "goal": [
+      7,
+      9
+    ],
+    "moves": 18,
+    "decision_pts": 0,
+    "deepest_wrong_turn": 2,
+    "open": 0.1243,
+    "solution": "DDDDRRUURRDDRRRRDD"
+  },
+  {
+    "level": 1,
+    "level_name": "easy",
+    "seed": 2,
+    "grid": [
+      "#############",
+      "#S..#########",
+      "#.###########",
+      "#.###########",
+      "#.###########",
+      "#.#...#######",
+      "#.#.#.#######",
+      "#...#.#######",
+      "#####.#######",
+      "#####..E#####",
+      "#############",
+      "#############",
+      "#############"
+    ],
+    "start": [
+      1,
+      1
+    ],
+    "goal": [
+      9,
+      7
+    ],
+    "moves": 18,
+    "decision_pts": 0,
+    "deepest_wrong_turn": 2,
+    "open": 0.1243,
+    "solution": "DDDDDDRRUURRDDDDRR"
+  },
+  {
+    "level": 2,
+    "level_name": "medium",
+    "seed": 3,
+    "grid": [
+      "#############",
+      "#S###.###...#",
+      "#.###.#####.#",
+      "#.###.#####.#",
+      "#.###.#####.#",
+      "#.....###...#",
+      "#####.###.#.#",
+      "#####.....#.#",
+      "###########.#",
+      "#########E#.#",
+      "#########.#.#",
+      "###.........#",
+      "#############"
+    ],
+    "start": [
+      1,
+      1
+    ],
+    "goal": [
+      9,
+      9
+    ],
+    "moves": 28,
+    "decision_pts": 3,
+    "deepest_wrong_turn": 6,
+    "open": 0.2663,
+    "solution": "DDDDRRRRDDRRRRUURRDDDDDDLLUU"
+  },
+  {
+    "level": 2,
+    "level_name": "medium",
+    "seed": 4,
+    "grid": [
+      "#############",
+      "#S#.....#####",
+      "#.#.###.#####",
+      "#...###.#####",
+      "#######.#####",
+      "#######.#####",
+      "#######.#####",
+      "#######.....#",
+      "#######.#####",
+      "###.....#####",
+      "###.#########",
+      "#......E..###",
+      "#############"
+    ],
+    "start": [
+      1,
+      1
+    ],
+    "goal": [
+      11,
+      7
+    ],
+    "moves": 28,
+    "decision_pts": 2,
+    "deepest_wrong_turn": 4,
+    "open": 0.2189,
+    "solution": "DDRRUURRRRDDDDDDDDLLLLDDRRRR"
+  },
+  {
+    "level": 2,
+    "level_name": "medium",
+    "seed": 5,
+    "grid": [
+      "#############",
+      "#S....#######",
+      "#####.#######",
+      "###...#######",
+      "###.#########",
+      "#.....#####.#",
+      "#.###.#####.#",
+      "#.###.#####.#",
+      "#####.#####.#",
+      "#####.###E..#",
+      "#####.###.###",
+      "###.......###",
+      "#############"
+    ],
+    "start": [
+      1,
+      1
+    ],
+    "goal": [
+      9,
+      9
+    ],
+    "moves": 24,
+    "decision_pts": 2,
+    "deepest_wrong_turn": 6,
+    "open": 0.2189,
+    "solution": "RRRRDDLLDDRRDDDDDDRRRRUU"
+  },
+  {
+    "level": 3,
+    "level_name": "hard",
+    "seed": 8,
+    "grid": [
+      "#############",
+      "#S###...###.#",
+      "#.###.#.###.#",
+      "#...#.#.....#",
+      "###.#.###.###",
+      "###.#.#...###",
+      "###.#.#.#####",
+      "###.#.#.....#",
+      "###.#.###.###",
+      "#.....###E###",
+      "#.#######.###",
+      "#.#####.....#",
+      "#############"
+    ],
+    "start": [
+      1,
+      1
+    ],
+    "goal": [
+      9,
+      9
+    ],
+    "moves": 36,
+    "decision_pts": 3,
+    "deepest_wrong_turn": 4,
+    "open": 0.3136,
+    "solution": "DDRRDDDDDDRRUUUUUUUURRDDRRDDLLDDRRDD"
+  },
+  {
+    "level": 3,
+    "level_name": "hard",
+    "seed": 9,
+    "grid": [
+      "#############",
+      "#S......###.#",
+      "###.###.###.#",
+      "###.###.#...#",
+      "#######.#.#.#",
+      "#.###.....#.#",
+      "#.###.#####.#",
+      "#.....###...#",
+      "#########.###",
+      "#########...#",
+      "###########.#",
+      "#####..E....#",
+      "#############"
+    ],
+    "start": [
+      1,
+      1
+    ],
+    "goal": [
+      11,
+      7
+    ],
+    "moves": 32,
+    "decision_pts": 3,
+    "deepest_wrong_turn": 10,
+    "open": 0.2899,
+    "solution": "RRRRRRDDDDRRUURRDDDDLLDDRRDDLLLL"
+  },
+  {
+    "level": 3,
+    "level_name": "hard",
+    "seed": 10,
+    "grid": [
+      "#############",
+      "#S###.......#",
+      "#.###.#####.#",
+      "#...#.#####.#",
+      "###.#.#####.#",
+      "###...###...#",
+      "###.#####.###",
+      "#...###...#E#",
+      "#########.#.#",
+      "#########.#.#",
+      "#########.#.#",
+      "#...........#",
+      "#############"
+    ],
+    "start": [
+      1,
+      1
+    ],
+    "goal": [
+      7,
+      11
+    ],
+    "moves": 36,
+    "decision_pts": 3,
+    "deepest_wrong_turn": 8,
+    "open": 0.3018,
+    "solution": "DDRRDDRRUUUURRRRRRDDDDLLDDDDDDRRUUUU"
+  },
+  {
+    "level": 4,
+    "level_name": "very_hard",
+    "seed": 83,
+    "grid": [
+      "#############",
+      "#S......###.#",
+      "#####.#####.#",
+      "#...#.###...#",
+      "#.#.#.###.###",
+      "#.#...#...###",
+      "#.#####.#.###",
+      "#.#.....#...#",
+      "#.#.#####.###",
+      "#...###...###",
+      "#.#####.#####",
+      "#.###......E#",
+      "#############"
+    ],
+    "start": [
+      1,
+      1
+    ],
+    "goal": [
+      11,
+      11
+    ],
+    "moves": 44,
+    "decision_pts": 5,
+    "deepest_wrong_turn": 6,
+    "open": 0.3491,
+    "solution": "RRRRDDDDLLUULLDDDDDDRRUURRRRUURRDDDDLLDDRRRR"
+  },
+  {
+    "level": 4,
+    "level_name": "very_hard",
+    "seed": 565,
+    "grid": [
+      "#############",
+      "#S..........#",
+      "###.###.###.#",
+      "###.###.###.#",
+      "###########.#",
+      "#.###.#####.#",
+      "#.###.#####.#",
+      "#...........#",
+      "#.###########",
+      "#.....###...#",
+      "#.###.###.#.#",
+      "#.###.....#E#",
+      "#############"
+    ],
+    "start": [
+      1,
+      1
+    ],
+    "goal": [
+      11,
+      11
+    ],
+    "moves": 44,
+    "decision_pts": 5,
+    "deepest_wrong_turn": 2,
+    "open": 0.3254,
+    "solution": "RRRRRRRRRRDDDDDDLLLLLLLLLLDDRRRRDDRRRRUURRDD"
+  },
+  {
+    "level": 4,
+    "level_name": "very_hard",
+    "seed": 754,
+    "grid": [
+      "#############",
+      "#S#.....###.#",
+      "#.#.#.#####.#",
+      "#...#.###...#",
+      "#.###.###.#.#",
+      "#.###.###.#.#",
+      "#####.###.#.#",
+      "###...#...#E#",
+      "#####.#.#####",
+      "#.###.#.....#",
+      "#.###.#####.#",
+      "#...........#",
+      "#############"
+    ],
+    "start": [
+      1,
+      1
+    ],
+    "goal": [
+      7,
+      11
+    ],
+    "moves": 44,
+    "decision_pts": 5,
+    "deepest_wrong_turn": 6,
+    "open": 0.3491,
+    "solution": "DDRRUURRDDDDDDDDDDRRRRRRUULLLLUURRUUUURRDDDD"
+  }
+];
+/* SUITE:END */
+
+/* ---------- deterministic RNG (mulberry32) ---------- */
+function rngFrom(seed){
+  let a = (seed >>> 0) + 0x6D2B79F5;
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+const randInt = (rng, n) => Math.floor(rng() * n);
+const pick = (rng, arr) => arr[randInt(rng, arr.length)];
+function shuffled(rng, arr){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--){ const j = randInt(rng, i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+/* ---------- room graph helpers ----------
+   A maze is a set of passages between rooms on a rooms x rooms grid.
+   Passage key: "r1,c1|r2,c2" with the lexicographically smaller room first,
+   so each undirected edge has exactly one key.                          */
+const DIRS = [[-1,0],[1,0],[0,-1],[0,1]];
+const rk = (r,c) => r + "," + c;
+function ek(a, b){
+  const x = rk(a[0],a[1]), y = rk(b[0],b[1]);
+  return x < y ? x + "|" + y : y + "|" + x;
+}
+const inGrid = (r,c,n) => r >= 0 && r < n && c >= 0 && c < n;
+function neighbors(r, c, n){
+  const out = [];
+  for (const [dr,dc] of DIRS) if (inGrid(r+dr, c+dc, n)) out.push([r+dr, c+dc]);
+  return out;
+}
+function adjacency(passages, n){
+  const adj = new Map();
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) adj.set(rk(r,c), []);
+  for (const key of passages){
+    const [x, y] = key.split("|");
+    adj.get(x).push(y); adj.get(y).push(x);
+  }
+  return adj;
+}
+const parseRoom = s => s.split(",").map(Number);
+
+/* ---------- generation algorithms (each returns a Set of passage keys) ---------- */
+
+// Randomized DFS. Same algorithm as maze_generator.py's _carve().
+function carveBacktracker(rng, n){
+  const passages = new Set(), visited = new Set([rk(0,0)]);
+  const stack = [[0,0]];
+  while (stack.length){
+    const [r,c] = stack[stack.length-1];
+    const unvisited = neighbors(r,c,n).filter(p => !visited.has(rk(p[0],p[1])));
+    if (!unvisited.length){ stack.pop(); continue; }
+    const nxt = pick(rng, unvisited);
+    passages.add(ek([r,c], nxt));
+    visited.add(rk(nxt[0], nxt[1]));
+    stack.push(nxt);
+  }
+  return passages;
+}
+
+// Randomized Prim: grow from one room, always carving a random frontier edge.
+function carvePrim(rng, n){
+  const passages = new Set(), inTree = new Set([rk(0,0)]);
+  let frontier = neighbors(0,0,n).map(p => [[0,0], p]);
+  while (frontier.length){
+    const i = randInt(rng, frontier.length);
+    const [from, to] = frontier[i];
+    frontier[i] = frontier[frontier.length-1]; frontier.pop();
+    if (inTree.has(rk(to[0],to[1]))) continue;
+    passages.add(ek(from, to));
+    inTree.add(rk(to[0],to[1]));
+    for (const p of neighbors(to[0],to[1],n))
+      if (!inTree.has(rk(p[0],p[1]))) frontier.push([to, p]);
+  }
+  return passages;
+}
+
+// Randomized Kruskal: shuffle every wall, keep those joining two components.
+function carveKruskal(rng, n){
+  const parent = new Map();
+  const find = x => { while (parent.get(x) !== x){ parent.set(x, parent.get(parent.get(x))); x = parent.get(x); } return x; };
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) parent.set(rk(r,c), rk(r,c));
+  const edges = [];
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++){
+    if (r+1 < n) edges.push([[r,c],[r+1,c]]);
+    if (c+1 < n) edges.push([[r,c],[r,c+1]]);
+  }
+  const passages = new Set();
+  for (const [a,b] of shuffled(rng, edges)){
+    const ra = find(rk(a[0],a[1])), rb = find(rk(b[0],b[1]));
+    if (ra === rb) continue;
+    parent.set(ra, rb);
+    passages.add(ek(a,b));
+  }
+  return passages;
+}
+
+// Wilson: loop-erased random walks. Uniform over all spanning trees -- the
+// least "biased-looking" maze of the set, at the cost of a slow start.
+function carveWilson(rng, n){
+  const passages = new Set();
+  const inTree = new Set([rk(0,0)]);
+  const all = [];
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) all.push([r,c]);
+  for (const cell of shuffled(rng, all)){
+    if (inTree.has(rk(cell[0],cell[1]))) continue;
+    // random walk until we hit the tree, erasing loops as we go
+    let cur = cell;
+    const walkDir = new Map();
+    while (!inTree.has(rk(cur[0],cur[1]))){
+      const nxt = pick(rng, neighbors(cur[0],cur[1],n));
+      walkDir.set(rk(cur[0],cur[1]), nxt);
+      cur = nxt;
+    }
+    cur = cell;
+    while (!inTree.has(rk(cur[0],cur[1]))){
+      const nxt = walkDir.get(rk(cur[0],cur[1]));
+      passages.add(ek(cur, nxt));
+      inTree.add(rk(cur[0],cur[1]));
+      cur = nxt;
+    }
+  }
+  return passages;
+}
+
+// Hunt-and-kill: walk randomly until stuck, then scan for the first unvisited
+// cell touching the maze and resume there. Long winding corridors.
+function carveHuntKill(rng, n){
+  const passages = new Set(), visited = new Set([rk(0,0)]);
+  let cur = [0,0];
+  while (true){
+    const options = neighbors(cur[0],cur[1],n).filter(p => !visited.has(rk(p[0],p[1])));
+    if (options.length){
+      const nxt = pick(rng, options);
+      passages.add(ek(cur, nxt));
+      visited.add(rk(nxt[0],nxt[1]));
+      cur = nxt;
+      continue;
+    }
+    let found = null;
+    outer:
+    for (let r = 0; r < n && !found; r++) for (let c = 0; c < n; c++){
+      if (visited.has(rk(r,c))) continue;
+      const seen = neighbors(r,c,n).filter(p => visited.has(rk(p[0],p[1])));
+      if (seen.length){ found = [[r,c], pick(rng, seen)]; break outer; }
+    }
+    if (!found) break;
+    passages.add(ek(found[0], found[1]));
+    visited.add(rk(found[0][0], found[0][1]));
+    cur = found[0];
+  }
+  return passages;
+}
+
+// Binary tree: every room carves north or west. Strong diagonal bias and two
+// fully open edges -- the classic "obviously biased" maze.
+function carveBinaryTree(rng, n){
+  const passages = new Set();
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++){
+    const opts = [];
+    if (r > 0) opts.push([r-1,c]);
+    if (c > 0) opts.push([r,c-1]);
+    if (opts.length) passages.add(ek([r,c], pick(rng, opts)));
+  }
+  return passages;
+}
+
+// Sidewinder: carve east in runs, then punch one north passage per run.
+// Biased like binary tree but only along one edge.
+function carveSidewinder(rng, n){
+  const passages = new Set();
+  for (let c = 1; c < n; c++) passages.add(ek([0,c-1],[0,c]));   // top row is one corridor
+  for (let r = 1; r < n; r++){
+    let run = [];
+    for (let c = 0; c < n; c++){
+      run.push([r,c]);
+      const atEast = c === n - 1;
+      if (atEast || rng() < 0.5){
+        const cell = pick(rng, run);
+        passages.add(ek(cell, [cell[0]-1, cell[1]]));
+        run = [];
+      } else {
+        passages.add(ek([r,c],[r,c+1]));
+      }
+    }
+  }
+  return passages;
+}
+
+// Recursive division: start fully open, split with walls, leave one gap.
+// Produces long straight walls and room-like chambers.
+function carveDivision(rng, n){
+  const passages = new Set();
+  const addAll = (r0,c0,h,w) => {
+    for (let r = r0; r < r0+h; r++) for (let c = c0; c < c0+w; c++){
+      if (r+1 < r0+h) passages.add(ek([r,c],[r+1,c]));
+      if (c+1 < c0+w) passages.add(ek([r,c],[r,c+1]));
+    }
+  };
+  addAll(0,0,n,n);
+  const divide = (r0,c0,h,w) => {
+    if (h < 2 && w < 2) return;
+    const horizontal = w < 2 ? true : h < 2 ? false : (h > w ? true : h < w ? false : rng() < 0.5);
+    if (horizontal){
+      const r = r0 + randInt(rng, h - 1);          // wall between row r and r+1
+      const gap = c0 + randInt(rng, w);
+      for (let c = c0; c < c0+w; c++) if (c !== gap) passages.delete(ek([r,c],[r+1,c]));
+      divide(r0, c0, r - r0 + 1, w);
+      divide(r+1, c0, h - (r - r0 + 1), w);
+    } else {
+      const c = c0 + randInt(rng, w - 1);
+      const gap = r0 + randInt(rng, h);
+      for (let r = r0; r < r0+h; r++) if (r !== gap) passages.delete(ek([r,c],[r,c+1]));
+      divide(r0, c0, h, c - c0 + 1);
+      divide(r0, c+1, h, w - (c - c0 + 1));
+    }
+  };
+  divide(0,0,n,n);
+  return passages;
+}
+
+const ALGOS = {
+  backtracker: [carveBacktracker, "Long winding corridors, few short dead ends. What maze_generator.py uses."],
+  prim:        [carvePrim,        "Bushy and branchy: many short dead ends, low-commitment corridors."],
+  kruskal:     [carveKruskal,     "Texture close to Prim's, with no growth bias from a starting room."],
+  wilson:      [carveWilson,      "Uniform over all possible mazes — no algorithmic bias at all. Slow above ~15 rooms."],
+  huntkill:    [carveHuntKill,    "Backtracker-like corridors, but restarts leave sharper corridor junctions."],
+  binarytree:  [carveBinaryTree,  "Heavy diagonal bias; the north and west edges are open corridors."],
+  sidewinder:  [carveSidewinder,  "Horizontal runs with single north links; the top row is one corridor."],
+  division:    [carveDivision,    "Room-and-doorway feel: long straight walls, chamber-like open areas."],
+};
+
+/* ---------- braiding: remove dead ends by adding loops (breaks the tree) ---------- */
+function braid(passages, n, rng, fraction){
+  if (fraction <= 0) return passages;
+  const adj = adjacency(passages, n);
+  const deadEnds = [];
+  for (const [key, ns] of adj) if (ns.length === 1) deadEnds.push(parseRoom(key));
+  for (const cell of shuffled(rng, deadEnds)){
+    if (rng() > fraction) continue;
+    const opts = neighbors(cell[0],cell[1],n).filter(p => !passages.has(ek(cell,p)));
+    if (opts.length) passages.add(ek(cell, pick(rng, opts)));
+  }
+  return passages;
+}
+
+/* ---------- start/goal selection (mirrors _pick_start_goal in Python) ---------- */
+function roomBFS(passages, n, start){
+  const adj = adjacency(passages, n);
+  const dist = new Map([[rk(start[0],start[1]), 0]]);
+  const q = [rk(start[0],start[1])];
+  for (let i = 0; i < q.length; i++){
+    const cur = q[i];
+    for (const nb of adj.get(cur)) if (!dist.has(nb)){ dist.set(nb, dist.get(cur)+1); q.push(nb); }
+  }
+  return dist;
+}
+function pickStartGoal(passages, n, targetMoves){
+  const a = [0,0];
+  const da = roomBFS(passages, n, a);
+  const cap = Math.floor(targetMoves / 2);
+  const corner = [n-1, n-1];
+  const cornerDist = k => { const [r,c] = parseRoom(k); return Math.abs(r-corner[0]) + Math.abs(c-corner[1]); };
+  const region = [...da].filter(([k,d]) => cornerDist(k) <= 2 && d <= cap);
+  let b;
+  if (region.length){
+    b = region.reduce((best,cur) => cur[1] > best[1] ? cur : best)[0];
+  } else {
+    const capped = [...da].filter(([,d]) => d <= cap);
+    b = capped.length
+      ? capped.reduce((best,cur) => cornerDist(cur[0]) < cornerDist(best[0]) ? cur : best)[0]
+      : [...da].reduce((best,cur) => cur[1] > best[1] ? cur : best)[0];
+  }
+  return { a, b: parseRoom(b), da };
+}
+
+/* ---------- sparse layout: keep only the S->E route plus N dead-end traps ---------- */
+function roomPath(passages, n, a, b){
+  const adj = adjacency(passages, n);
+  const prev = new Map([[rk(a[0],a[1]), null]]);
+  const q = [rk(a[0],a[1])];
+  const target = rk(b[0],b[1]);
+  for (let i = 0; i < q.length; i++){
+    const cur = q[i];
+    if (cur === target) break;
+    for (const nb of adj.get(cur)) if (!prev.has(nb)){ prev.set(nb, cur); q.push(nb); }
+  }
+  if (!prev.has(target)) return null;
+  const out = [];
+  for (let cur = target; cur !== null; cur = prev.get(cur)) out.push(cur);
+  return out.reverse();
+}
+function sparsify(passages, n, a, b, rng, nTraps, maxDepth){
+  const path = roomPath(passages, n, a, b);
+  if (!path) return { rooms: new Set([rk(a[0],a[1]), rk(b[0],b[1])]), edges: new Set() };
+  const kept = new Set(path), edges = new Set();
+  for (let i = 0; i + 1 < path.length; i++) edges.add(ek(parseRoom(path[i]), parseRoom(path[i+1])));
+
+  // A room may join a trap only if it touches EXACTLY ONE already-kept room --
+  // its own parent. That makes every trap a genuine dead end by construction:
+  // it can never close a loop or open a shortcut, so the S->E distance is
+  // still the main path's length (asserted by the same property in
+  // maze_generator.py's tests).
+  const canAttach = (q, parent) => {
+    const [r,c] = parseRoom(q);
+    const touching = neighbors(r,c,n).filter(x => kept.has(rk(x[0],x[1])));
+    return !kept.has(q) && touching.length === 1 && rk(touching[0][0],touching[0][1]) === parent;
+  };
+
+  // Candidate branch-offs from a set of source rooms. Rooms the carved tree
+  // ALREADY branches into come first (keeps each algorithm's own texture); the
+  // rest are fresh carves, needed because a tree's unique S->E path often has
+  // only one or two branches hanging off it -- far short of the requested
+  // trap count.
+  const candidatesFrom = (sources) => {
+    const fromTree = [], fresh = [];
+    for (const p of sources){
+      const [r,c] = parseRoom(p);
+      for (const x of neighbors(r,c,n)){
+        const q = rk(x[0],x[1]);
+        if (kept.has(q)) continue;
+        (passages.has(ek(parseRoom(p), x)) ? fromTree : fresh).push([p, q]);
+      }
+    }
+    return shuffled(rng, fromTree).concat(shuffled(rng, fresh));
+  };
+
+  const growTrap = (p, q) => {
+    edges.add(ek(parseRoom(p), parseRoom(q)));
+    kept.add(q);
+    let cur = q, prev = p;
+    const extra = randInt(rng, maxDepth);
+    for (let d = 0; d < extra; d++){
+      const [cr, cc] = parseRoom(cur);
+      const opts = neighbors(cr, cc, n).map(x => rk(x[0],x[1]))
+        .filter(x => x !== prev && canAttach(x, cur));
+      if (!opts.length) break;
+      const tree = opts.filter(x => passages.has(ek(parseRoom(cur), parseRoom(x))));
+      const nxt = pick(rng, tree.length ? tree : opts);
+      edges.add(ek(parseRoom(cur), parseRoom(nxt)));
+      kept.add(nxt);
+      prev = cur; cur = nxt;
+    }
+  };
+
+  // Round 1 branches off the corridor itself; later rounds may also branch off
+  // traps already placed, since the corridor alone rarely has enough free
+  // frontage for a high trap count on a large grid. Branching off a trap is
+  // still shortcut-free -- canAttach's one-neighbour rule is what guarantees
+  // that, regardless of which kept room the trap grows from.
+  let placed = 0, sources = path;
+  while (placed < nTraps){
+    let anyThisRound = false;
+    for (const [p, q] of candidatesFrom(sources)){
+      if (placed >= nTraps) break;
+      if (!canAttach(q, p)) continue;
+      growTrap(p, q);
+      placed++; anyThisRound = true;
+    }
+    if (!anyThisRound) break;
+    sources = [...kept];
+  }
+
+  return { rooms: kept, edges, placed };
+}
+
+/* ---------- density search (ports _search_density / density_range) ---------- */
+
+// Density rises with both trap count and trap depth, but not smoothly: a tree
+// with few branch points needs DEEPER traps rather than more of them, which is
+// why depth is the outer loop here, same as the Python. First combination that
+// lands in the band wins; otherwise the closest miss is kept. `budget` caps the
+// work so a large grid can't freeze the page -- the Python has no such cap
+// because it isn't redrawing on every slider nudge.
+function searchDensity(carve, n, seed, targetMoves, lo, hi, padTo, budget){
+  const trees = [seed];
+  for (let i = 0; i < 5; i++) trees.push(seed * 1000003 + i);  // same derivation as the Python
+  let best = null, bestGap = Infinity, tried = 0;
+
+  for (const s of trees){
+    const passages = carve(rngFrom(s), n);
+    const { a, b } = pickStartGoal(passages, n, targetMoves);
+    const maxTraps = Math.min(8 * n, 60), maxDepth = Math.min(4 * n, 12);
+    for (let depth = 1; depth <= maxDepth; depth++){
+      for (let nt = 0; nt <= maxTraps; nt++){
+        if (tried >= budget) return { ...best, tried, inBand: false, exhausted: true };
+        tried++;
+        const sp = sparsify(passages, n, a, b, rngFrom(s), nt, depth);
+        const m = buildGrid(n, sp.rooms, sp.edges, a, b, padTo);
+        const d = openFraction(m.grid);
+        const gap = d < lo ? lo - d : d > hi ? d - hi : 0;
+        if (gap < bestGap){ best = { m, sp, density: d, nt, depth, seedUsed: s }; bestGap = gap; }
+        if (gap === 0) return { ...best, tried, inBand: true };
+      }
+    }
+  }
+  return { ...best, tried, inBand: false };
+}
+
+/* ---------- room graph -> char grid ---------- */
+function buildGrid(n, rooms, edges, a, b, padTo){
+  const size = 2*n + 1;
+  const g = Array.from({length: size}, () => Array(size).fill("#"));
+  for (const key of rooms){ const [r,c] = parseRoom(key); g[2*r+1][2*c+1] = "."; }
+  for (const key of edges){
+    const [x, y] = key.split("|").map(parseRoom);
+    g[x[0]+y[0]+1][x[1]+y[1]+1] = ".";
+  }
+  const start = [2*a[0]+1, 2*a[1]+1], goal = [2*b[0]+1, 2*b[1]+1];
+  g[start[0]][start[1]] = "S";
+  g[goal[0]][goal[1]] = "E";
+  let grid = g.map(row => row.join(""));
+  if (padTo && padTo > size){                       // wall-pad right/bottom, same as _pad_grid
+    grid = grid.map(row => row + "#".repeat(padTo - size));
+    while (grid.length < padTo) grid.push("#".repeat(padTo));
+  }
+  return { grid, start, goal };
+}
+
+/* ---------- solving on the char grid (same U/D/L/R semantics as mazes.py) ---------- */
+const MOVES = { U:[-1,0], D:[1,0], L:[0,-1], R:[0,1] };
+function solve(grid, start, goal){
+  const open = (r,c) => r >= 0 && r < grid.length && c >= 0 && c < grid[0].length && grid[r][c] !== "#";
+  const seen = new Set([start.join(",")]);
+  const q = [{ pos:start, moves:"", cells:[start] }];
+  for (let i = 0; i < q.length; i++){
+    const cur = q[i];
+    if (cur.pos[0] === goal[0] && cur.pos[1] === goal[1]) return cur;
+    for (const m in MOVES){
+      const [dr,dc] = MOVES[m];
+      const np = [cur.pos[0]+dr, cur.pos[1]+dc];
+      if (!open(np[0], np[1]) || seen.has(np.join(","))) continue;
+      seen.add(np.join(","));
+      q.push({ pos:np, moves:cur.moves+m, cells:cur.cells.concat([np]) });
+    }
+  }
+  return null;
+}
+function openFraction(grid){
+  let total = 0, open = 0;
+  for (const row of grid) for (const ch of row){ total++; if (ch !== "#") open++; }
+  return open / total;
+}
+// Height of the bounding box around everything that isn't wall -- used to tell
+// "small maze" apart from "small route sitting in a large field of wall".
+function carvedExtent(grid){
+  let r0 = Infinity, r1 = -1;
+  for (let r = 0; r < grid.length; r++)
+    for (let c = 0; c < grid[0].length; c++)
+      if (grid[r][c] !== "#"){ r0 = Math.min(r0, r); r1 = Math.max(r1, r); break; }
+  return r1 < 0 ? 0 : r1 - r0 + 1;
+}
+function countDeadEnds(grid){
+  let dead = 0;
+  for (let r = 0; r < grid.length; r++) for (let c = 0; c < grid[0].length; c++){
+    if (grid[r][c] === "#") continue;
+    let exits = 0;
+    for (const m in MOVES){
+      const [dr,dc] = MOVES[m], nr = r+dr, nc = c+dc;
+      if (nr >= 0 && nr < grid.length && nc >= 0 && nc < grid[0].length && grid[nr][nc] !== "#") exits++;
+    }
+    if (exits === 1) dead++;
+  }
+  return dead;
+}
+
+/* ---------- drawing ---------- */
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+function draw(maze, path, showCoords, showGrid){
+  const { grid, start, goal } = maze;
+  const rowsN = grid.length, colsN = grid[0].length;
+  const gutter = showCoords ? 22 : 0;
+  const cell = Math.max(6, Math.floor((720 - gutter) / Math.max(rowsN, colsN)));
+  const w = gutter + colsN*cell, h = gutter + rowsN*cell;
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = w*dpr; cv.height = h*dpr;
+  cv.style.aspectRatio = w + " / " + h;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h);
+  const css = getComputedStyle(document.documentElement);
+  const C = k => css.getPropertyValue(k).trim();
+
+  for (let r = 0; r < rowsN; r++) for (let c = 0; c < colsN; c++){
+    const ch = grid[r][c];
+    ctx.fillStyle = ch === "#" ? C("--wall") : C("--floor");
+    ctx.fillRect(gutter + c*cell, gutter + r*cell, cell, cell);
+  }
+  // Cell lines go on after the fills and under the path. A single semi-opaque
+  // grey reads as light grey on the white floor and as a lighter grey on the
+  // dark wall, so one pass covers both without a per-cell colour decision.
+  // Skipped once cells get too small for a 1px line to be anything but noise.
+  if (showGrid && cell >= 7){
+    ctx.lineWidth = 1;
+    const line = (x1, y1, x2, y2, major) => {
+      ctx.strokeStyle = major ? C("--grid-major") : C("--grid");
+      ctx.beginPath();
+      ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);   // .5 offsets keep 1px lines crisp
+      ctx.stroke();
+    };
+    for (let c = 0; c <= colsN; c++)
+      line(Math.floor(gutter + c*cell) + .5, gutter,
+           Math.floor(gutter + c*cell) + .5, gutter + rowsN*cell, c % 5 === 0);
+    for (let r = 0; r <= rowsN; r++)
+      line(gutter, Math.floor(gutter + r*cell) + .5,
+           gutter + colsN*cell, Math.floor(gutter + r*cell) + .5, r % 5 === 0);
+  }
+
+  if (path && path.length > 1){
+    ctx.strokeStyle = C("--path");
+    ctx.lineWidth = Math.max(2, cell * 0.3);
+    ctx.lineJoin = ctx.lineCap = "round";
+    ctx.globalAlpha = 0.85;
+    ctx.beginPath();
+    path.forEach(([r,c], i) => {
+      const x = gutter + c*cell + cell/2, y = gutter + r*cell + cell/2;
+      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    });
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+  const marker = (pos, color, label) => {
+    const x = gutter + pos[1]*cell, y = gutter + pos[0]*cell;
+    ctx.fillStyle = color; ctx.fillRect(x, y, cell, cell);
+    if (cell >= 14){
+      ctx.fillStyle = "#fff";
+      ctx.font = "600 " + Math.floor(cell*0.62) + "px ui-monospace, Menlo, monospace";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(label, x + cell/2, y + cell/2 + 1);
+    }
+  };
+  marker(start, C("--start"), "S");
+  marker(goal, C("--goal"), "E");
+
+  if (showCoords){
+    ctx.fillStyle = C("--muted");
+    ctx.font = "10px ui-monospace, Menlo, monospace";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    const stride = cell < 16 ? 2 : 1;
+    for (let c = 0; c < colsN; c += stride) ctx.fillText(c, gutter + c*cell + cell/2, gutter/2);
+    ctx.textAlign = "right";
+    for (let r = 0; r < rowsN; r += stride) ctx.fillText(r, gutter - 5, gutter + r*cell + cell/2);
+  }
+}
+
+/* ---------- wiring ---------- */
+const $ = id => document.getElementById(id);
+const els = {
+  algo:$("algo"), rooms:$("rooms"), target:$("target"), autoCap:$("autoCap"),
+  pad:$("pad"), sparse:$("sparse"),
+  traps:$("traps"), depth:$("depth"), braid:$("braid"), seed:$("seed"),
+  suiteMode:$("suiteMode"), suitePick:$("suitePick"),
+  useDensity:$("useDensity"), densLo:$("densLo"), densHi:$("densHi"),
+  showPath:$("showPath"), showGrid:$("showGrid"), showCoords:$("showCoords"),
+};
+let current = null, currentSolution = null, trapsPlaced = null, densityHit = null;
+let suiteEntry = null, tab = "grid";
+
+// Fill the picker once; labels carry the numbers that define each level, so
+// the difficulty ladder is readable without opening difficulty.py.
+for (const [i, e] of SUITE.entries()){
+  const opt = document.createElement("option");
+  opt.value = String(i);
+  opt.textContent = `L${e.level} ${e.level_name} · seed ${e.seed} · ${e.moves}mv · ${e.decision_pts}dp`;
+  els.suitePick.appendChild(opt);
+}
+if (!SUITE.length){
+  els.suiteMode.disabled = true;
+  $("suiteNote").textContent = "No suite embedded yet. Run: python -m src.maze_lab.difficulty --export-viewer";
+}
+
+function build(){
+  if (els.suiteMode.checked && SUITE.length){
+    const e = SUITE[Math.min(+els.suitePick.value || 0, SUITE.length - 1)];
+    suiteEntry = e;
+    trapsPlaced = null; densityHit = null;
+    current = { grid: e.grid, start: e.start, goal: e.goal };
+    // Solved here rather than trusting the exported string, so the viewer
+    // would disagree visibly if the two ever drifted apart.
+    currentSolution = solve(current.grid, current.start, current.goal);
+    render();
+    return;
+  }
+  suiteEntry = null;
+
+  const n = +els.rooms.value;
+  const seed = +els.seed.value || 0;
+  const targetMoves = +els.target.value;
+  const [carve] = ALGOS[els.algo.value];
+
+  const rng = rngFrom(seed);
+  let passages = carve(rng, n);
+  const { a, b } = pickStartGoal(passages, n, targetMoves);
+
+  let rooms, edges;
+  trapsPlaced = null; densityHit = null;
+  const padTo = els.pad.checked ? 12 : null;
+
+  if (els.sparse.checked && els.useDensity.checked){
+    const lo = Math.min(+els.densLo.value, +els.densHi.value) / 100;
+    const hi = Math.max(+els.densLo.value, +els.densHi.value) / 100;
+    const res = searchDensity(carve, n, seed, targetMoves, lo, hi, padTo, 4000);
+    current = res.m;
+    trapsPlaced = res.sp.placed;
+    densityHit = res;
+    currentSolution = solve(current.grid, current.start, current.goal);
+    render();
+    return;
+  }
+
+  if (els.sparse.checked){
+    // A fresh stream for the traps (rather than continuing the carve's) keeps a
+    // given seed's trap layout independent of how much randomness the chosen
+    // algorithm happened to use, so the density search and the sliders agree.
+    const s = sparsify(passages, n, a, b, rngFrom(seed), +els.traps.value, +els.depth.value);
+    rooms = s.rooms; edges = s.edges; trapsPlaced = s.placed;
+  } else {
+    passages = braid(passages, n, rng, +els.braid.value / 100);
+    rooms = new Set();
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) rooms.add(rk(r,c));
+    edges = passages;
+  }
+  current = buildGrid(n, rooms, edges, a, b, padTo);
+  currentSolution = solve(current.grid, current.start, current.goal);
+  render();
+}
+
+function render(){
+  draw(current, els.showPath.checked && currentSolution ? currentSolution.cells : null,
+       els.showCoords.checked, els.showGrid.checked);
+
+  const grid = current.grid;
+  if (suiteEntry){
+    const e = suiteEntry;
+    const agree = currentSolution && currentSolution.moves.length === e.moves;
+    $("stats").innerHTML = [
+      ["Level", `L${e.level} ${e.level_name}`],
+      ["Route", e.moves + " moves"],
+      ["Decision points", e.decision_pts],
+      ["Deepest wrong turn", e.deepest_wrong_turn],
+      ["Open floor", (e.open*100).toFixed(1) + "%"],
+    ].map(([k,v]) => `<div class="stat"><b>${v}</b><span>${k}</span></div>`).join("");
+    $("warn").innerHTML = agree ? "" :
+      `<p class="warn">This page's solver gets ${currentSolution ? currentSolution.moves.length + " moves" : "no solution"}, but the export says ${e.moves}. The embedded suite is stale — re-run <code>--export-viewer</code>.</p>`;
+    $("out").textContent = renderOut();
+    return;
+  }
+  const stats = [
+    ["Grid", grid.length + "×" + grid[0].length],
+    ["Solution", currentSolution ? currentSolution.moves.length + " moves" : "unsolvable"],
+    [densityHit ? "Open floor (target " + els.densLo.value + "–" + els.densHi.value + "%)" : "Open floor",
+     (openFraction(grid)*100).toFixed(1) + "%"],
+    [trapsPlaced === null ? "Dead ends" : "Traps placed",
+     trapsPlaced === null ? countDeadEnds(grid)
+       : densityHit ? String(trapsPlaced) : trapsPlaced + " / " + els.traps.value],
+  ];
+  $("stats").innerHTML = stats.map(([k,v]) => `<div class="stat"><b>${v}</b><span>${k}</span></div>`).join("");
+
+  const notes = [];
+  if (densityHit && densityHit.inBand)
+    notes.push(`Density target met with ${densityHit.nt} traps at depth ${densityHit.depth}` +
+      (densityHit.seedUsed === +els.seed.value ? "" : ` — on a fallback layout derived from seed ${els.seed.value}, since that seed's own tree had no combination that fit`) +
+      `. Searched ${densityHit.tried} combinations.`);
+  if (densityHit && !densityHit.inBand)
+    notes.push(`No combination hit ${els.densLo.value}–${els.densHi.value}% — closest was ${(densityHit.density*100).toFixed(1)}% at ${densityHit.nt} traps, depth ${densityHit.depth}` +
+      (densityHit.exhausted ? `, after the ${densityHit.tried}-combination search budget ran out` : ` (${densityHit.tried} combinations tried)`) +
+      `. A wider band, or a different room count, usually fixes it.`);
+  const box = carvedExtent(grid);
+  if (els.sparse.checked && box < grid.length - 4)
+    notes.push(`The carved route spans only ${box} of ${grid.length} rows — the rest is solid wall. The ${els.target.value}-move cap is what limits this, not the room count; raise it (or turn size scaling back on) to use the whole grid.`);
+  if (els.pad.checked && 2*(+els.rooms.value)+1 > 12)
+    notes.push("Padding to 12×12 does nothing here — the natural grid is already larger. Use 3–5 rooms for an exact 12×12.");
+  if (!els.sparse.checked && +els.braid.value > 0)
+    notes.push("Braiding adds loops, so the maze is no longer a tree: the S→E path is a shortest path, not the only one.");
+  if (trapsPlaced !== null && !densityHit && trapsPlaced < +els.traps.value)
+    notes.push(`Only ${trapsPlaced} of ${els.traps.value} traps fit — a trap has to attach to exactly one corridor cell to stay a true dead end, and this layout has no more such spots. More rooms gives it more space.`);
+  if (currentSolution && currentSolution.moves.length * 2 < +els.target.value)
+    notes.push(`Solution is only ${currentSolution.moves.length} moves against a ${els.target.value}-move cap — the corner region of this layout has nothing farther from S. More rooms, or a different seed, buys a longer route.`);
+  $("warn").innerHTML = notes.map(t => `<p class="warn">${t}</p>`).join("");
+
+  $("out").textContent = renderOut();
+}
+
+function renderOut(){
+  const { grid, start, goal } = current;
+  const moves = currentSolution ? currentSolution.moves : null;
+  if (tab === "grid")
+    return grid.join("\n") + "\n\nstart=(" + start + ")  goal=(" + goal + ")\nsolution=" + (moves ?? "none");
+  if (suiteEntry && tab !== "grid"){
+    const e = suiteEntry;
+    if (tab === "json")
+      return JSON.stringify({ source: "difficulty.py", level: e.level, level_name: e.level_name,
+        seed: e.seed, moves: e.moves, decision_pts: e.decision_pts,
+        deepest_wrong_turn: e.deepest_wrong_turn, open_fraction: +e.open.toFixed(4),
+        grid, start, goal, solution: moves }, null, 2);
+    return `from .difficulty import build\n\n` +
+      `# L${e.level} ${e.level_name}, seed ${e.seed} — ${e.moves} moves, ${e.decision_pts} decision points\n` +
+      `maze = build(${e.level}, ${e.seed})\n\n` +
+      grid.map(r => '# ' + r).join("\n") + "\n";
+  }
+  if (tab === "python")
+    return "from .mazes import Maze\n\nMAZE = Maze(\n    grid=(\n" +
+      grid.map(r => '        "' + r + '",').join("\n") +
+      "\n    ),\n    start=(" + start + "), goal=(" + goal + "),\n)\n" +
+      "MAZE_SOLUTION = " + JSON.stringify(moves ?? "") +
+      "  # " + (moves ? moves.length : 0) + " moves\n";
+  return JSON.stringify({
+    algorithm: els.algo.value, seed: +els.seed.value, rooms: +els.rooms.value,
+    sparse: els.sparse.checked,
+    n_traps: densityHit ? densityHit.nt : (trapsPlaced === null ? null : +els.traps.value),
+    max_trap_depth: densityHit ? densityHit.depth : (trapsPlaced === null ? null : +els.depth.value),
+    open_fraction: +openFraction(grid).toFixed(4),
+    grid, start, goal, solution: moves,
+  }, null, 2);
+}
+
+/* controls */
+function syncLabels(){
+  // A fixed cap stops the carved region from growing with the grid (a 21-move
+  // route saturates at 7 rooms), so by default the cap tracks the room count:
+  // 4*rooms is empirically about what a corner-to-corner route needs.
+  if (els.autoCap.checked) els.target.value = 4 * +els.rooms.value;
+  els.target.disabled = els.autoCap.checked;
+  $("targetRow").style.opacity = els.autoCap.checked ? .45 : 1;
+  $("roomsOut").textContent = els.rooms.value;
+  $("targetOut").textContent = els.target.value;
+  $("trapsOut").textContent = els.traps.value;
+  $("depthOut").textContent = els.depth.value;
+  $("braidOut").textContent = els.braid.value + "%";
+  $("algoNote").textContent = ALGOS[els.algo.value][1];
+  const onSuite = els.suiteMode.checked && SUITE.length > 0;
+  $("genFields").style.opacity = onSuite ? .45 : 1;
+  $("suiteRow").style.opacity = onSuite ? 1 : .45;
+  els.suitePick.disabled = !onSuite;
+  for (const el of [els.algo, els.rooms, els.target, els.autoCap, els.pad, els.sparse,
+                    els.traps, els.depth, els.braid, els.seed, els.useDensity,
+                    els.densLo, els.densHi])
+    el.disabled = onSuite;
+  if (onSuite){
+    $("trapsRow").style.opacity = $("depthRow").style.opacity = .45;
+    $("braidRow").style.opacity = $("densRow").style.opacity = .45;
+    return;
+  }
+
+  const sparse = els.sparse.checked;
+  const searching = sparse && els.useDensity.checked;   // the search owns traps/depth
+  $("trapsRow").style.opacity = $("depthRow").style.opacity = sparse && !searching ? 1 : .45;
+  $("braidRow").style.opacity = sparse ? .45 : 1;
+  $("densRow").style.opacity = searching ? 1 : .45;
+  els.traps.disabled = els.depth.disabled = !sparse || searching;
+  els.braid.disabled = sparse;
+  els.densLo.disabled = els.densHi.disabled = !searching;
+  els.useDensity.disabled = !sparse;
+}
+for (const el of Object.values(els)){
+  el.addEventListener("input", () => { syncLabels(); build(); });
+}
+const stepSuite = d => {
+  const i = (+els.suitePick.value + d + SUITE.length) % SUITE.length;
+  els.suitePick.value = String(i);
+};
+const onSuiteNow = () => els.suiteMode.checked && SUITE.length > 0;
+$("prev").onclick = () => { onSuiteNow() ? stepSuite(-1)
+  : els.seed.value = Math.max(0, (+els.seed.value || 0) - 1); build(); };
+$("next").onclick = () => { onSuiteNow() ? stepSuite(1)
+  : els.seed.value = (+els.seed.value || 0) + 1; build(); };
+$("rand").onclick = () => { onSuiteNow() ? stepSuite(1)
+  : els.seed.value = Math.floor(Math.random() * 100000); build(); };
+document.getElementById("controls").addEventListener("submit", e => e.preventDefault());
+
+for (const b of document.querySelectorAll("#tabs button[data-tab]")){
+  b.onclick = () => {
+    tab = b.dataset.tab;
+    for (const o of document.querySelectorAll("#tabs button[data-tab]"))
+      o.setAttribute("aria-pressed", String(o === b));
+    $("out").textContent = renderOut();
+  };
+}
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("out").textContent); $("copy").textContent = "Copied"; }
+  catch { $("copy").textContent = "Copy failed"; }
+  setTimeout(() => { $("copy").textContent = "Copy"; }, 1200);
+};
+document.addEventListener("keydown", e => {
+  if (e.target.matches("input,select,textarea")) return;
+  if (e.key === "ArrowRight") $("next").click();
+  if (e.key === "ArrowLeft") $("prev").click();
+  if (e.key === " "){ e.preventDefault(); $("rand").click(); }
+});
+
+syncLabels();
+build();
+</script>
+</body>
+</html>

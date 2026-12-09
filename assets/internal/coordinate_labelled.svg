@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520">
+<rect width="100%" height="100%" fill="white"/>
+<text x="450.0" y="30" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="bold">Coordinate similarity, labelled</text>
+<line x1="85" y1="450.0" x2="875" y2="450.0" stroke="#ddd"/>
+<text x="75" y="455.0" text-anchor="end" font-family="sans-serif" font-size="13">0.35</text>
+<line x1="85" y1="371.00000000000006" x2="875" y2="371.00000000000006" stroke="#ddd"/>
+<text x="75" y="376.00000000000006" text-anchor="end" font-family="sans-serif" font-size="13">0.48</text>
+<line x1="85" y1="292.00000000000006" x2="875" y2="292.00000000000006" stroke="#ddd"/>
+<text x="75" y="297.00000000000006" text-anchor="end" font-family="sans-serif" font-size="13">0.60</text>
+<line x1="85" y1="213.00000000000003" x2="875" y2="213.00000000000003" stroke="#ddd"/>
+<text x="75" y="218.00000000000003" text-anchor="end" font-family="sans-serif" font-size="13">0.72</text>
+<line x1="85" y1="134.00000000000009" x2="875" y2="134.00000000000009" stroke="#ddd"/>
+<text x="75" y="139.00000000000009" text-anchor="end" font-family="sans-serif" font-size="13">0.85</text>
+<line x1="85" y1="55.0" x2="875" y2="55.0" stroke="#ddd"/>
+<text x="75" y="60.0" text-anchor="end" font-family="sans-serif" font-size="13">0.97</text>
+<line x1="85.0" y1="55" x2="85.0" y2="450" stroke="#eee"/>
+<text x="85.0" y="475" text-anchor="middle" font-family="sans-serif" font-size="13">0</text>
+<line x1="183.75" y1="55" x2="183.75" y2="450" stroke="#eee"/>
+<text x="183.75" y="475" text-anchor="middle" font-family="sans-serif" font-size="13">4</text>
+<line x1="282.5" y1="55" x2="282.5" y2="450" stroke="#eee"/>
+<text x="282.5" y="475" text-anchor="middle" font-family="sans-serif" font-size="13">8</text>
+<line x1="381.25" y1="55" x2="381.25" y2="450" stroke="#eee"/>
+<text x="381.25" y="475" text-anchor="middle" font-family="sans-serif" font-size="13">12</text>
+<line x1="480.0" y1="55" x2="480.0" y2="450" stroke="#eee"/>
+<text x="480.0" y="475" text-anchor="middle" font-family="sans-serif" font-size="13">16</text>
+<line x1="578.75" y1="55" x2="578.75" y2="450" stroke="#eee"/>
+<text x="578.75" y="475" text-anchor="middle" font-family="sans-serif" font-size="13">20</text>
+<line x1="677.5" y1="55" x2="677.5" y2="450" stroke="#eee"/>
+<text x="677.5" y="475" text-anchor="middle" font-family="sans-serif" font-size="13">24</text>
+<line x1="776.25" y1="55" x2="776.25" y2="450" stroke="#eee"/>
+<text x="776.25" y="475" text-anchor="middle" font-family="sans-serif" font-size="13">28</text>
+<line x1="875.0" y1="55" x2="875.0" y2="450" stroke="#eee"/>
+<text x="875.0" y="475" text-anchor="middle" font-family="sans-serif" font-size="13">32</text>
+<polyline points="85.0,139.0 109.7,93.2 134.4,96.1 159.1,129.5 183.8,107.0 208.4,113.2 233.1,123.9 257.8,137.8 282.5,142.1 307.2,149.1 331.9,146.1 356.6,143.2 381.2,150.2 405.9,158.3 430.6,162.8 455.3,147.1 480.0,160.1 504.7,167.4 529.4,170.8 554.1,182.5 578.8,196.1 603.4,210.5 628.1,213.7 652.8,251.2 677.5,229.3 702.2,223.5 726.9,231.0 751.6,270.2 776.2,207.9 800.9,198.4 825.6,186.7 850.3,236.3 875.0,316.4" fill="none" stroke="#3455db" stroke-width="3"/>
+<polyline points="85.0,226.3 109.7,140.9 134.4,145.7 159.1,205.2 183.8,164.7 208.4,175.4 233.1,193.8 257.8,215.1 282.5,219.9 307.2,229.0 331.9,221.7 356.6,215.9 381.2,223.7 405.9,234.6 430.6,240.2 455.3,214.5 480.0,229.3 504.7,238.9 529.4,241.3 554.1,256.1 578.8,271.4 603.4,288.5 628.1,290.6 652.8,340.6 677.5,309.0 702.2,299.4 726.9,307.9 751.6,358.9 776.2,272.1 800.9,258.1 825.6,240.5 850.3,305.5 875.0,411.8" fill="none" stroke="#d35400" stroke-width="3"/>
+<line x1="85" y1="496" x2="113" y2="496" stroke="#3455db" stroke-width="4"/>
+<text x="120" y="501" font-family="sans-serif" font-size="14">same coordinate</text>
+<line x1="275" y1="496" x2="303" y2="496" stroke="#d35400" stroke-width="4"/>
+<text x="310" y="501" font-family="sans-serif" font-size="14">other same-type cell</text>
+<text x="450.0" y="478" text-anchor="middle" font-family="sans-serif" font-size="15">hidden state index</text>
+<text transform="translate(20 260.0) rotate(-90)" text-anchor="middle" font-family="sans-serif" font-size="15">cosine similarity</text>
+</svg>
